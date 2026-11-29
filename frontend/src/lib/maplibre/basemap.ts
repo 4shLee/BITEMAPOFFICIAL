@@ -32,8 +32,14 @@ export const BASEMAP_STYLE: StyleSpecification = {
   layers: [{ id: 'osm-raster-layer', type: 'raster', source: BASEMAP_SOURCE_ID }],
 };
 
-/** MapLibre bounds are [[west, south], [east, north]] in [lng, lat] order. */
-export const DIGOS_MAX_BOUNDS: [[number, number], [number, number]] = [
+/** MapLibre bounds for fitting Digos City [[west, south], [east, north]] in [lng, lat] order. */
+export const DIGOS_FIT_BOUNDS: [[number, number], [number, number]] = [
   [DIGOS_BOUNDS[0][1], DIGOS_BOUNDS[0][0]],
   [DIGOS_BOUNDS[1][1], DIGOS_BOUNDS[1][0]],
+];
+
+/** Padded pan limits so fitBounds never fights maxBounds at the edges of Digos City. */
+export const DIGOS_MAX_BOUNDS: [[number, number], [number, number]] = [
+  [DIGOS_BOUNDS[0][1] - 0.06, DIGOS_BOUNDS[0][0] - 0.04],
+  [DIGOS_BOUNDS[1][1] + 0.06, DIGOS_BOUNDS[1][0] + 0.04],
 ];

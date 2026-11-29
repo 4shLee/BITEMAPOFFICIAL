@@ -5,7 +5,7 @@ import { Select } from '../components/ui/Select';
 import { Badge } from '../components/ui/Badge';
 import { gisAPI } from '../../lib/services/api';
 import { DIGOS_CENTER } from '../../data/digos-geography';
-import { DIGOS_MAX_BOUNDS } from '../../lib/maplibre/basemap';
+import { DIGOS_FIT_BOUNDS, DIGOS_MAX_BOUNDS } from '../../lib/maplibre/basemap';
 import { loadDigosBoundaries, validLatitude, validLongitude, type BarangayBoundaries } from '../../lib/maplibre/geo';
 import { useMapLibre } from '../../lib/maplibre/useMapLibre';
 import {
@@ -103,8 +103,8 @@ export function GISMap() {
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const { map, basemapError } = useMapLibre(mapContainerRef, {
     center: [DIGOS_CENTER[1], DIGOS_CENTER[0]],
-    zoom: 11,
-    minZoom: 10,
+    zoom: 10.4,
+    minZoom: 9.5,
     maxZoom: 18,
     maxBounds: DIGOS_MAX_BOUNDS,
   });
@@ -132,10 +132,11 @@ export function GISMap() {
     knownBarangaysRef.current = new Set(barangayData.map((item) => item.barangay_name));
   }, [barangayData]);
 
-  // Add layers and interactions exactly once per map instance.
+  // Add layers and interactions exactly once per map instance, and frame all 26 Digos barangays.
   useEffect(() => {
     if (!map) return;
     addGisLayers(map);
+    map.fitBounds(DIGOS_FIT_BOUNDS, { padding: 20, animate: false });
     return registerGisInteractions(map, () => ({
       onBarangaySelect: (name) => {
         if (knownBarangaysRef.current.has(name)) selectHandlerRef.current(name);

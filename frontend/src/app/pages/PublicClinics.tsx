@@ -28,6 +28,7 @@ import { publicAPI } from '../../lib/services/api';
 import { getDefaultPathForRole, getStoredUser, hasAuthSession } from '../../lib/auth/roleAccess';
 import { AnimatedGISBackground } from '../components/Brand/AnimatedGISBackground';
 import { BITEMAP_FONT_FAMILY, BITEMAP_LOGO_SRC } from '../components/Brand/brand';
+import { DIGOS_CENTER } from '../../data/digos-geography';
 import { escapeHtml, toLngLat } from '../../lib/maplibre/geo';
 import { useMapLibre } from '../../lib/maplibre/useMapLibre';
 import {
@@ -38,7 +39,6 @@ import {
   type PublicClinic,
 } from '../../data/clinics';
 
-const DIGOS_CENTER_COORDS: [number, number] = [6.7497, 125.3572];
 const initialFilters = { search: '', barangay: 'All', openNow: false, service: 'All', immunoglobulin: 'All' };
 const knownServices = ['Animal bite assessment', 'Anti-rabies vaccination', 'PEP schedule follow-up', 'Wound care', 'Rabies Immunoglobulin (eRIG/hRIG)'];
 
@@ -97,7 +97,7 @@ export function PublicClinics() {
   const authLabel = user ? 'Dashboard' : 'Log In';
   const mapNode = useRef<HTMLDivElement | null>(null);
   const { map, basemapError } = useMapLibre(mapNode, {
-    center: [DIGOS_CENTER_COORDS[1], DIGOS_CENTER_COORDS[0]],
+    center: [DIGOS_CENTER[1], DIGOS_CENTER[0]],
     zoom: 13,
     minZoom: 10,
     maxZoom: 18,

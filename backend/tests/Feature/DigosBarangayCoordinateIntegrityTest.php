@@ -6,6 +6,7 @@ use App\Models\Barangay;
 use App\Support\DigosBarangayCoordinates;
 use Database\Seeders\BarangaySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class DigosBarangayCoordinateIntegrityTest extends TestCase
@@ -33,6 +34,17 @@ class DigosBarangayCoordinateIntegrityTest extends TestCase
         $this->assertCount(26, array_unique($coordinateKeys), 'Barangay representative points must be unique.');
     }
 
+    public function test_city_center_matches_psgc_geographic_centroid_inside_approved_bounds(): void
+    {
+        $this->assertSame('1102403000', DigosBarangayCoordinates::CITY_PSGC_CODE);
+        $this->assertEqualsWithDelta(6.83945452, DigosBarangayCoordinates::CENTER['lat'], 0.00000001);
+        $this->assertEqualsWithDelta(125.31664411, DigosBarangayCoordinates::CENTER['lng'], 0.00000001);
+        $this->assertGreaterThanOrEqual(DigosBarangayCoordinates::BOUNDS['south'], DigosBarangayCoordinates::CENTER['lat']);
+        $this->assertLessThanOrEqual(DigosBarangayCoordinates::BOUNDS['north'], DigosBarangayCoordinates::CENTER['lat']);
+        $this->assertGreaterThanOrEqual(DigosBarangayCoordinates::BOUNDS['west'], DigosBarangayCoordinates::CENTER['lng']);
+        $this->assertLessThanOrEqual(DigosBarangayCoordinates::BOUNDS['east'], DigosBarangayCoordinates::CENTER['lng']);
+    }
+
     public function test_barangay_seeder_keeps_database_and_fallback_coordinates_synchronized(): void
     {
         $this->seed(BarangaySeeder::class);
@@ -49,9 +61,7 @@ class DigosBarangayCoordinateIntegrityTest extends TestCase
         }
     }
 
-    /**
-     * @dataProvider knownBarangayProvider
-     */
+    #[DataProvider('knownBarangayProvider')]
     public function test_known_barangays_resolve_to_validated_positions(
         string $name,
         float $latitude,
@@ -67,13 +77,13 @@ class DigosBarangayCoordinateIntegrityTest extends TestCase
     public static function knownBarangayProvider(): array
     {
         return [
-            'Cogon' => ['Cogon', 6.75742356, 125.37724579],
-            'Aplaya' => ['Aplaya', 6.74164834, 125.37245251],
-            'Dawis' => ['Dawis', 6.73009357, 125.36827608],
-            'Sinawilan' => ['Sinawilan', 6.77581148, 125.37787301],
-            'Zone 1' => ['Zone 1', 6.75787339, 125.35641175],
-            'Zone 2' => ['Zone 2', 6.75207111, 125.35295619],
-            'Zone 3' => ['Zone 3', 6.74419295, 125.35539780],
+            'Cogon' => ['Cogon', 6.75767254, 125.37681606],
+            'Aplaya' => ['Aplaya', 6.74253724, 125.37262805],
+            'Dawis' => ['Dawis', 6.73046508, 125.36769486],
+            'Sinawilan' => ['Sinawilan', 6.77646782, 125.37735282],
+            'Zone 1' => ['Zone 1', 6.75879217, 125.35642398],
+            'Zone 2' => ['Zone 2', 6.75232643, 125.35453470],
+            'Zone 3' => ['Zone 3', 6.74416678, 125.35532422],
         ];
     }
 }

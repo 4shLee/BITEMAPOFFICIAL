@@ -30,6 +30,7 @@ class GisHeatmapTest extends TestCase
         $this->getJson('/api/gis/heatmap')
             ->assertOk()
             ->assertJsonPath('success', true)
+            ->assertJsonPath('center', [6.83945452, 125.31664411])
             ->assertJsonPath('data.0.incident_id', $incident->id)
             ->assertJsonPath('data.0.barangay_name', 'Aplaya')
             ->assertJsonPath('data.0.total_incident_count', 1)
@@ -84,6 +85,7 @@ class GisHeatmapTest extends TestCase
         $this->getJson('/api/public/heatmap')
             ->assertOk()
             ->assertJsonPath('success', true)
+            ->assertJsonPath('center', [6.83945452, 125.31664411])
             ->assertJsonPath('data.0.barangay_name', 'Aplaya')
             ->assertJsonPath('data.0.total_incident_count', 1)
             ->assertJsonCount(1, 'heat_points')
@@ -125,8 +127,8 @@ class GisHeatmapTest extends TestCase
         $this->getJson('/api/gis/heatmap')
             ->assertOk()
             ->assertJsonPath('data.0.total_incident_count', 1)
-            ->assertJsonPath('data.0.latitude', 6.74164834)
-            ->assertJsonPath('data.0.longitude', 125.37245251)
+            ->assertJsonPath('data.0.latitude', 6.74253724)
+            ->assertJsonPath('data.0.longitude', 125.37262805)
             ->assertJsonCount(0, 'incident_points');
     }
 
@@ -167,8 +169,8 @@ class GisHeatmapTest extends TestCase
             ->assertOk()
             ->assertJsonCount(1, 'data')
             ->assertJsonPath('data.0.barangay_name', 'Aplaya')
-            ->assertJsonPath('data.0.latitude', 6.74164834)
-            ->assertJsonPath('data.0.longitude', 125.37245251)
+            ->assertJsonPath('data.0.latitude', 6.74253724)
+            ->assertJsonPath('data.0.longitude', 125.37262805)
             ->assertJsonPath('data.0.coordinate_source', 'database')
             ->assertJsonCount(2, 'incident_points')
             ->assertJsonPath('incident_points.0.latitude', 6.73)
@@ -182,8 +184,8 @@ class GisHeatmapTest extends TestCase
 
         $this->getJson('/api/gis/heatmap')
             ->assertOk()
-            ->assertJsonPath('data.0.latitude', 6.74164834)
-            ->assertJsonPath('data.0.longitude', 125.37245251)
+            ->assertJsonPath('data.0.latitude', 6.74253724)
+            ->assertJsonPath('data.0.longitude', 125.37262805)
             ->assertJsonPath('data.0.coordinate_source', 'validated_fallback');
     }
 

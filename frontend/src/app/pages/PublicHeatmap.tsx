@@ -23,7 +23,7 @@ import { getDefaultPathForRole, getStoredUser, hasAuthSession } from '../../lib/
 import { AnimatedGISBackground } from '../components/Brand/AnimatedGISBackground';
 import { BITEMAP_FONT_FAMILY, BITEMAP_LOGO_SRC } from '../components/Brand/brand';
 import { DIGOS_BARANGAY_POINTS, DIGOS_CENTER } from '../../data/digos-geography';
-import { DIGOS_MAX_BOUNDS } from '../../lib/maplibre/basemap';
+import { DIGOS_FIT_BOUNDS, DIGOS_MAX_BOUNDS } from '../../lib/maplibre/basemap';
 import { loadDigosBoundaries, validLatitude, validLongitude, type BarangayBoundaries } from '../../lib/maplibre/geo';
 import { useMapLibre } from '../../lib/maplibre/useMapLibre';
 import { addPublicLayers, registerPublicInteractions, updatePublicData } from '../components/Gis/publicLayers';
@@ -359,8 +359,8 @@ export function PublicHeatmap() {
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const { map, basemapError } = useMapLibre(mapContainerRef, {
     center: [DIGOS_CENTER[1], DIGOS_CENTER[0]],
-    zoom: 11,
-    minZoom: 10,
+    zoom: 10.4,
+    minZoom: 9.5,
     maxZoom: 16,
     maxBounds: DIGOS_MAX_BOUNDS,
   });
@@ -415,6 +415,7 @@ export function PublicHeatmap() {
   useEffect(() => {
     if (!map) return;
     addPublicLayers(map);
+    map.fitBounds(DIGOS_FIT_BOUNDS, { padding: 20, animate: false });
     return registerPublicInteractions(map, () => selectRef.current);
   }, [map]);
 
@@ -458,9 +459,8 @@ export function PublicHeatmap() {
 
   const handleResetMapView = () => {
     if (!map) return;
-    map.flyTo({
-      center: [DIGOS_CENTER[1], DIGOS_CENTER[0]],
-      zoom: 11,
+    map.fitBounds(DIGOS_FIT_BOUNDS, {
+      padding: 20,
       essential: true,
     });
   };

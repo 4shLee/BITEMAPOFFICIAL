@@ -179,12 +179,24 @@ function largestPolygon(geometry) {
 
 const source = JSON.parse(fs.readFileSync(sourcePath, 'utf8'));
 const features = source.features
-  .filter((feature) => feature.properties?.ADM3_PCODE === 'PH1102403')
+  .filter((feature) => (
+    feature.properties?.ADM3_PCODE === 'PH1102403'
+    || String(feature.properties?.psgc_code ?? '').startsWith('1102403')
+  ))
   .sort((left, right) => left.properties.psgc_code.localeCompare(right.properties.psgc_code));
 
+let totalArea = 0;
+let weightedLngTotal = 0;
+let weightedLatTotal = 0;
+
 const results = features.map((feature) => {
-  const name = feature.properties.psgc_name;
+  const name = feature.properties.psgc_name ?? feature.properties.name;
   const rings = largestPolygon(feature.geometry);
+  const { area, point: centroid } = polygonAreaAndCentroid(rings[0]);
+  totalArea += area;
+  weightedLngTotal += centroid[0] * area;
+  weightedLatTotal += centroid[1] * area;
+
   const point = representativePoint(rings);
   const oldPoint = oldFallbacks[name];
 
@@ -197,10 +209,17 @@ const results = features.map((feature) => {
     old_latitude: oldPoint?.[1] ?? null,
     old_inside_boundary: oldPoint ? pointInPolygon(oldPoint, rings) : false,
     new_inside_boundary: pointInPolygon(point, rings),
-    boundary_valid_on: feature.properties.validOn,
-    boundary_match: feature.properties.psgc_status,
-    boundary_match_confidence: feature.properties.match_confidence,
+    boundary_valid_on: feature.properties.validOn ?? null,
+    boundary_match: feature.properties.psgc_status ?? null,
+    boundary_match_confidence: feature.properties.match_confidence ?? null,
   };
 });
 
-console.log(JSON.stringify(results, null, 2));
+const cityCentroid = {
+  psgc_code: '1102403000',
+  name: 'City of Digos',
+  latitude: Number((weightedLatTotal / totalArea).toFixed(8)),
+  longitude: Number((weightedLngTotal / totalArea).toFixed(8)),
+};
+
+console.log(JSON.stringify({ city: cityCentroid, barangays: results }, null, 2));
