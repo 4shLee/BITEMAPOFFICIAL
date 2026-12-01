@@ -1058,13 +1058,14 @@ function ClinicAdminDashboard({
 
 // ─── System Admin Dashboard ───────────────────────────────────────────────────
 
-function SystemMetricCard({ title, value, helper, icon: Icon, tone, to }: {
+function SystemMetricCard({ title, value, helper, icon: Icon, tone, to, alertAccent }: {
   title: string;
   value: number | string;
-  helper: string;
+  helper?: string;
   icon: LucideIcon;
   tone: 'emerald' | 'teal' | 'amber' | 'rose' | 'slate';
   to?: string;
+  alertAccent?: boolean;
 }) {
   const toneClass = {
     emerald: 'bg-emerald-50 text-emerald-700 border-emerald-100 group-hover:bg-emerald-100/80',
@@ -1074,41 +1075,63 @@ function SystemMetricCard({ title, value, helper, icon: Icon, tone, to }: {
     slate: 'bg-slate-50 text-slate-700 border-slate-100 group-hover:bg-slate-100/80',
   }[tone];
 
+  const alertCardClass = alertAccent
+    ? 'border-l-4 border-l-rose-500 border-rose-200/70 bg-rose-50/15'
+    : 'border-emerald-900/5 bg-white';
+
   const content = (
-    <div className={`rounded-3xl border border-emerald-900/5 bg-white p-5 shadow-[0_14px_35px_rgba(15,23,42,0.06)] transition-all duration-200 ${to ? 'group hover:-translate-y-1 hover:shadow-[0_20px_45px_rgba(15,23,42,0.12)] hover:border-emerald-500/30 cursor-pointer' : 'hover:shadow-[0_18px_42px_rgba(15,23,42,0.09)]'}`}>
-      <div className="flex items-start justify-between gap-4">
-        <div>
+    <div className={`h-full flex flex-col justify-between rounded-3xl border p-5 shadow-[0_14px_35px_rgba(15,23,42,0.06)] transition-all duration-200 ${alertCardClass} ${to ? 'group hover:-translate-y-1 hover:shadow-[0_20px_45px_rgba(15,23,42,0.12)] hover:border-emerald-500/30 cursor-pointer' : 'hover:shadow-[0_18px_42px_rgba(15,23,42,0.09)]'}`}>
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
           <div className="flex items-center gap-1.5">
             <p className="text-sm font-semibold text-slate-600 transition-colors group-hover:text-slate-900">{title}</p>
-            {to && <ChevronRight className="w-3.5 h-3.5 text-slate-400 opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all" />}
+            {to && <ChevronRight className="w-3.5 h-3.5 shrink-0 text-slate-400 opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all" />}
           </div>
-          <p className="mt-2 text-[30px] font-bold leading-none tracking-tight text-slate-950 tabular-nums">{value}</p>
+          <p className={`mt-2.5 text-[32px] font-bold leading-none tracking-tight tabular-nums ${alertAccent ? 'text-rose-700' : 'text-slate-950'}`}>{value}</p>
         </div>
-        <div className={'flex h-11 w-11 items-center justify-center rounded-2xl border shadow-sm transition-colors ' + toneClass}>
+        <div className={'flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border shadow-sm transition-colors ' + toneClass}>
           <Icon className="h-5 w-5" />
         </div>
       </div>
-      <p className="mt-3 text-sm leading-snug text-slate-500">{helper}</p>
+      {helper && <p className="mt-3 text-xs font-medium text-slate-500">{helper}</p>}
     </div>
   );
 
   if (to) {
-    return <Link to={to} className="block no-underline focus:outline-none">{content}</Link>;
+    return <Link to={to} className="block h-full no-underline focus:outline-none">{content}</Link>;
   }
 
   return content;
 }
 
-function SystemPanel({ title, helper, children }: { title: string; helper?: string; children: ReactNode }) {
+function SystemPanel({ title, helper, action, children }: { title: string; helper?: string; action?: ReactNode; children: ReactNode }) {
   return (
-    <div className="overflow-hidden rounded-3xl border border-emerald-900/5 bg-white shadow-[0_14px_35px_rgba(15,23,42,0.06)]">
-      <div className="border-b border-slate-100 px-6 py-4">
-        <h2 className="text-base font-bold text-slate-950">{title}</h2>
-        {helper && <p className="mt-0.5 text-sm text-slate-500">{helper}</p>}
+    <div className="h-full flex flex-col overflow-hidden rounded-3xl border border-emerald-900/5 bg-white shadow-[0_14px_35px_rgba(15,23,42,0.06)]">
+      <div className="border-b border-slate-100 px-6 py-4 flex items-center justify-between gap-3">
+        <div>
+          <h2 className="text-base font-bold text-slate-950">{title}</h2>
+          {helper && <p className="mt-0.5 text-sm text-slate-500">{helper}</p>}
+        </div>
+        {action}
       </div>
-      <div className="p-5">{children}</div>
+      <div className="p-5 flex-1">{children}</div>
     </div>
   );
+}
+
+function getAuditActionVariant(action?: string | null): BadgeVariant {
+  const lower = (action || '').toLowerCase();
+  if (/(failed|invalid|denied|blocked|error|reject|delete|deactivat)/.test(lower)) return 'danger';
+  if (/(login|sign\s?in|approv|creat|activat)/.test(lower)) return 'success';
+  if (/(sms|notif|updat|reset|export)/.test(lower)) return 'info';
+  return 'neutral';
+}
+
+function formatCompactTimestamp(value?: string | null): string {
+  if (!value) return '-';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '-';
+  return date.toLocaleString('en-PH', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 }
 
 function SystemAdminDashboard({
@@ -1132,70 +1155,82 @@ function SystemAdminDashboard({
   const deactivatedAccounts = users.filter((user) => user.status !== 'Active').length;
   const failedLoginAttempts = auditLogs.filter((log) => {
     const haystack = [log.action, log.module, log.description].filter(Boolean).join(' ').toLowerCase();
-    return haystack.includes('failed') || haystack.includes('invalid') || haystack.includes('suspicious');
+    return haystack.includes('failed') || haystack.includes('invalid') || haystack.includes('suspicious') || haystack.includes('blocked');
   }).length;
   const todayKey = new Date().toISOString().slice(0, 10);
   const failedToday = auditLogs.filter((log) => {
     const timestamp = String(log.timestamp || log.created_at || '');
     const haystack = [log.action, log.module, log.description].filter(Boolean).join(' ').toLowerCase();
-    return timestamp.startsWith(todayKey) && (haystack.includes('failed') || haystack.includes('invalid') || haystack.includes('suspicious'));
+    return timestamp.startsWith(todayKey) && (haystack.includes('failed') || haystack.includes('invalid') || haystack.includes('suspicious') || haystack.includes('blocked'));
   }).length;
   const settingMap = new Map(settings.map((setting) => [setting.setting_key, setting.setting_value]));
   const smsEnabled = settingMap.get('sms_reminders_enabled');
+  const totalUsersCount = users.length;
   const roleOrder = [
     { key: 'system_admin', label: 'System Admin' },
     { key: 'clinic_admin', label: 'Clinic Admin' },
     { key: 'doctor', label: 'Doctor' },
     { key: 'nurse_vaccinator', label: 'Nurse/Vaccinator' },
   ];
-  const roleDistribution = roleOrder.map((role) => ({
-    ...role,
-    count: users.filter((user) => normalizeRoleKey(user.role) === role.key).length,
-  }));
+  const roleDistribution = roleOrder.map((role) => {
+    const count = users.filter((user) => normalizeRoleKey(user.role) === role.key).length;
+    const pct = totalUsersCount > 0 ? Math.round((count / totalUsersCount) * 100) : 0;
+    return { ...role, count, pct };
+  });
   const maxRoleCount = Math.max(1, ...roleDistribution.map((role) => role.count));
   const recentActivity = auditLogs.slice(0, 5);
   const statusRows = [
-    { label: 'Database status', value: users.length || auditLogs.length ? 'Connected' : 'No signal', tone: users.length || auditLogs.length ? 'success' : 'neutral' },
-    { label: 'SMS service status', value: smsEnabled === 'true' ? 'Enabled' : smsEnabled === 'false' ? 'Disabled' : 'Not configured', tone: smsEnabled === 'true' ? 'success' : smsEnabled === 'false' ? 'warning' : 'neutral' },
-    { label: 'Queue worker status', value: 'Ready', tone: 'neutral' },
-    { label: 'Last successful system check', value: users.length || auditLogs.length || settings.length ? lastUpdated : 'No source available', tone: users.length || auditLogs.length || settings.length ? 'success' : 'neutral' },
+    { label: 'Database', value: users.length || auditLogs.length ? 'Connected' : 'No signal', tone: users.length || auditLogs.length ? 'success' : 'neutral' },
+    { label: 'SMS service', value: smsEnabled === 'true' ? 'Enabled' : smsEnabled === 'false' ? 'Disabled' : 'Not configured', tone: smsEnabled === 'true' ? 'success' : smsEnabled === 'false' ? 'warning' : 'neutral' },
+    { label: 'Queue worker', value: 'Ready', tone: 'neutral' },
+    { label: 'Last check', value: users.length || auditLogs.length || settings.length ? lastUpdated : 'No source', tone: users.length || auditLogs.length || settings.length ? 'success' : 'neutral' },
   ];
   const securityRows = [
-    { label: 'Active sessions', value: activeUsers > 0 ? `${activeUsers} active` : '0', helper: 'Stateless session tokens (Sanctum).' },
-    { label: 'Failed login attempts today', value: failedToday, helper: failedToday ? 'Review authentication logs.' : 'No failed attempts found in audit logs.' },
-    { label: 'Deactivated accounts', value: deactivatedAccounts, helper: 'Based on user account status.' },
-    { label: 'Critical audit events', value: auditSummary.critical || 0, helper: 'From audit log summary.' },
+    { label: 'Active sessions', value: activeUsers > 0 ? `${activeUsers} active` : '0', helper: 'Sanctum API tokens' },
+    { label: 'Failed logins today', value: failedToday, helper: failedToday ? 'Review audit logs' : 'None today' },
+    { label: 'Deactivated accounts', value: deactivatedAccounts, helper: 'Inactive accounts' },
+    { label: 'Critical audit events', value: auditSummary.critical || 0, helper: 'All-time critical logs' },
   ];
 
   return (
     <div className="flex-1 min-w-0 bg-[#f3f7f5]" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
-      <Header title="System Administrator Dashboard" breadcrumbs={['System', 'Dashboard']} />
+      <Header title="System Dashboard" breadcrumbs={['System', 'Dashboard']} />
 
-      <div className="space-y-5 p-6">
-        <div className="rounded-3xl bg-gradient-to-r from-emerald-800 to-teal-700 px-6 py-4 text-white shadow-[0_18px_45px_rgba(4,120,87,0.18)]">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <p className="text-[26px] font-bold leading-tight">Platform Administration</p>
-              <p className="mt-1 text-sm text-emerald-50/90">Security, access control, audit activity, and system configuration only.</p>
-            </div>
-            <div className="flex items-center gap-1.5 rounded-2xl bg-white/12 px-3 py-2 text-xs font-semibold text-emerald-50">
-              <RefreshCw className="h-3 w-3" />
-              <span>Updated {lastUpdated}</span>
-            </div>
+      <div className="space-y-4 p-6">
+        <div className="flex justify-end">
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-900/10 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-600 shadow-xs">
+            <RefreshCw className="h-3.5 w-3.5 text-teal-600" />
+            <span>Updated {lastUpdated}</span>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
-          <SystemMetricCard title="Total Users" value={users.length} helper="All platform and clinic accounts." icon={Users} tone="emerald" to="/users" />
-          <SystemMetricCard title="Active Users" value={activeUsers} helper="Approved active accounts." icon={UserCheck} tone="teal" to="/users" />
-          <SystemMetricCard title="Pending Account Requests" value={pendingUsers} helper="Awaiting administrator review." icon={UserCog} tone="amber" to="/users" />
-          <SystemMetricCard title="Failed / Suspicious Logins" value={failedLoginAttempts} helper={failedLoginAttempts ? `${failedLoginAttempts} detected in audit logs.` : 'No matching audit entries.'} icon={ShieldAlert} tone={failedLoginAttempts ? 'rose' : 'slate'} to="/audit-logs" />
-          <SystemMetricCard title="System Notifications" value={systemNotificationsCount} helper={systemNotificationsCount > 0 ? `${systemNotificationsCount} system notifications logged.` : 'No system notifications logged.'} icon={Bell} tone={systemNotificationsCount > 0 ? 'teal' : 'slate'} to="/notifications" />
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5 items-stretch">
+          <SystemMetricCard title="Total Users" value={users.length} helper="All accounts" icon={Users} tone="emerald" to="/users" />
+          <SystemMetricCard title="Active Users" value={activeUsers} helper="Currently active" icon={UserCheck} tone="teal" to="/users" />
+          <SystemMetricCard title="Pending Requests" value={pendingUsers} helper="Awaiting review" icon={UserCog} tone="amber" to="/users" />
+          <SystemMetricCard
+            title="Failed / Suspicious Logins"
+            value={failedLoginAttempts}
+            helper={failedLoginAttempts > 0 ? 'Recent failures' : 'None detected'}
+            icon={ShieldAlert}
+            tone={failedLoginAttempts > 0 ? 'rose' : 'slate'}
+            alertAccent={failedLoginAttempts > 0}
+            to="/audit-logs"
+          />
+          <SystemMetricCard title="System Notifications" value={systemNotificationsCount} helper="Unread alerts" icon={Bell} tone={systemNotificationsCount > 0 ? 'teal' : 'slate'} to="/notifications" />
         </div>
 
-        <div className="grid grid-cols-1 gap-5 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-5 xl:grid-cols-3 items-stretch">
           <div className="xl:col-span-2">
-            <SystemPanel title="Recent System Activity" helper="Latest 5 audit log entries.">
+            <SystemPanel
+              title="Recent Activity"
+              helper="Latest audit entries."
+              action={
+                <Link to="/audit-logs" className="text-sm text-emerald-700 font-bold flex items-center gap-0.5 hover:underline whitespace-nowrap">
+                  View audit logs <ChevronRight className="w-3 h-3" />
+                </Link>
+              }
+            >
               {recentActivity.length === 0 ? (
                 <p className="py-8 text-center text-sm text-slate-500">No audit activity available.</p>
               ) : (
@@ -1203,21 +1238,29 @@ function SystemAdminDashboard({
                   <table className="w-full">
                     <thead>
                       <tr className="bg-slate-50 text-xs font-bold uppercase tracking-wide text-slate-500">
-                        <th className="px-4 py-2.5 text-left">Timestamp</th>
+                        <th className="px-4 py-2.5 text-left whitespace-nowrap">Timestamp</th>
                         <th className="px-4 py-2.5 text-left">User</th>
-                        <th className="px-4 py-2.5 text-left">Role</th>
-                        <th className="px-4 py-2.5 text-left">Action</th>
-                        <th className="px-4 py-2.5 text-left">Module</th>
+                        <th className="px-4 py-2.5 text-left whitespace-nowrap">Role</th>
+                        <th className="px-4 py-2.5 text-left whitespace-nowrap">Action</th>
+                        <th className="px-4 py-2.5 text-left whitespace-nowrap">Module</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
                       {recentActivity.map((log) => (
-                        <tr key={log.id} className="hover:bg-emerald-50/40">
-                          <td className="whitespace-nowrap px-4 py-3 text-sm text-slate-500">{log.timestamp ? new Date(log.timestamp).toLocaleString() : '-'}</td>
-                          <td className="px-4 py-3 text-sm font-semibold text-slate-900">{log.user_name || 'System'}</td>
-                          <td className="px-4 py-3 text-sm text-slate-500">{getRoleLabel(log.user_role)}</td>
-                          <td className="px-4 py-3 text-sm font-semibold text-slate-700">{log.action || '-'}</td>
-                          <td className="px-4 py-3 text-sm text-slate-500">{log.module || '-'}</td>
+                        <tr key={log.id} className="hover:bg-slate-50 transition-colors">
+                          <td className="whitespace-nowrap px-4 py-3 text-sm text-slate-500 tabular-nums">
+                            {formatCompactTimestamp(log.timestamp || log.created_at)}
+                          </td>
+                          <td className="px-4 py-3 text-sm font-semibold text-slate-900 whitespace-nowrap max-w-[170px] truncate" title={log.user_name || 'System'}>
+                            {log.user_name || 'System'}
+                          </td>
+                          <td className="px-4 py-3 text-sm text-slate-500 whitespace-nowrap">{getRoleLabel(log.user_role)}</td>
+                          <td className="px-4 py-3 whitespace-nowrap">
+                            <Badge variant={getAuditActionVariant(log.action)} size="sm">
+                              {log.action || '-'}
+                            </Badge>
+                          </td>
+                          <td className="px-4 py-3 text-sm text-slate-500 whitespace-nowrap">{log.module || '-'}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -1227,16 +1270,21 @@ function SystemAdminDashboard({
             </SystemPanel>
           </div>
 
-          <SystemPanel title="User Distribution by Role" helper="Current account mix.">
+          <SystemPanel title="Users by Role">
             <div className="space-y-4">
               {roleDistribution.map((role) => (
                 <div key={role.key}>
-                  <div className="mb-1.5 flex items-center justify-between">
+                  <div className="mb-1.5 flex items-center justify-between gap-2">
                     <span className="text-sm font-semibold text-slate-800">{role.label}</span>
-                    <span className="text-sm font-bold text-slate-500 tabular-nums">{role.count}</span>
+                    <span className="text-sm font-semibold text-slate-600 tabular-nums whitespace-nowrap">
+                      {role.count} <span className="text-xs font-medium text-slate-400">({role.pct}%)</span>
+                    </span>
                   </div>
                   <div className="h-2.5 overflow-hidden rounded-full bg-slate-100">
-                    <div className="h-full rounded-full bg-emerald-600" style={{ width: `${Math.max(4, (role.count / maxRoleCount) * 100)}%` }} />
+                    <div
+                      className="h-full rounded-full bg-emerald-600 transition-all duration-300"
+                      style={{ width: role.count > 0 ? `${Math.round((role.count / maxRoleCount) * 100)}%` : '0%' }}
+                    />
                   </div>
                 </div>
               ))}
@@ -1244,16 +1292,16 @@ function SystemAdminDashboard({
           </SystemPanel>
         </div>
 
-        <div className="grid grid-cols-1 gap-5 xl:grid-cols-3">
-          <SystemPanel title="System Status" helper="Live checks where sources exist.">
+        <div className="grid grid-cols-1 gap-5 xl:grid-cols-3 items-stretch">
+          <SystemPanel title="System Status">
             <div className="space-y-3">
               {statusRows.map((row) => (
-                <div key={row.label} className="flex items-center justify-between gap-4 rounded-2xl bg-slate-50 px-4 py-3">
-                  <div className="flex items-center gap-3">
-                    {row.label.includes('Database') ? <Database className="h-4 w-4 text-emerald-700" /> : row.label.includes('SMS') ? <MessageSquare className="h-4 w-4 text-emerald-700" /> : row.label.includes('Queue') ? <ServerCog className="h-4 w-4 text-slate-400" /> : <Activity className="h-4 w-4 text-emerald-700" />}
-                    <span className="text-sm font-semibold text-slate-700">{row.label}</span>
+                <div key={row.label} className="flex items-center justify-between gap-3 rounded-2xl bg-slate-50 px-4 py-3">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    {row.label.includes('Database') ? <Database className="h-4 w-4 shrink-0 text-emerald-700" /> : row.label.includes('SMS') ? <MessageSquare className="h-4 w-4 shrink-0 text-emerald-700" /> : row.label.includes('Queue') ? <ServerCog className="h-4 w-4 shrink-0 text-slate-400" /> : <Activity className="h-4 w-4 shrink-0 text-emerald-700" />}
+                    <span className="text-sm font-semibold text-slate-700 truncate">{row.label}</span>
                   </div>
-                  <span className={'rounded-full px-2 py-1 text-xs font-bold ' + (row.tone === 'success' ? 'bg-emerald-50 text-emerald-700' : row.tone === 'warning' ? 'bg-amber-50 text-amber-700' : 'bg-slate-100 text-slate-500')}>
+                  <span className={'shrink-0 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-bold ' + (row.tone === 'success' ? 'bg-emerald-50 text-emerald-700' : row.tone === 'warning' ? 'bg-amber-50 text-amber-700' : 'bg-slate-100 text-slate-500')}>
                     {row.value}
                   </span>
                 </div>
@@ -1261,21 +1309,21 @@ function SystemAdminDashboard({
             </div>
           </SystemPanel>
 
-          <SystemPanel title="Security Overview" helper="Account and audit security signals.">
+          <SystemPanel title="Security Overview">
             <div className="grid grid-cols-1 gap-3">
               {securityRows.map((row) => (
-                <div key={row.label} className="rounded-2xl bg-slate-50 px-4 py-3">
-                  <div className="flex items-center justify-between gap-3">
+                <div key={row.label} className="flex items-center justify-between gap-3 rounded-2xl bg-slate-50 px-4 py-3">
+                  <div className="min-w-0">
                     <p className="text-sm font-semibold text-slate-700">{row.label}</p>
-                    <p className="text-[18px] font-bold text-slate-950 tabular-nums">{row.value}</p>
+                    <p className="text-xs text-slate-500">{row.helper}</p>
                   </div>
-                  <p className="mt-1 text-sm text-slate-500">{row.helper}</p>
+                  <p className="text-[18px] font-bold text-slate-950 tabular-nums shrink-0">{row.value}</p>
                 </div>
               ))}
             </div>
           </SystemPanel>
 
-          <SystemPanel title="Quick Actions" helper="Platform administration shortcuts.">
+          <SystemPanel title="Quick Actions">
             <div className="grid grid-cols-1 gap-3">
               {[
                 { href: '/users', label: 'Review pending users', icon: UserCog },
@@ -1285,12 +1333,12 @@ function SystemAdminDashboard({
               ].map((action) => {
                 const Icon = action.icon;
                 return (
-                  <Link key={action.href} to={action.href} className="flex items-center justify-between rounded-2xl border border-slate-100 bg-white px-4 py-3 text-sm font-bold text-slate-700 shadow-sm transition-colors hover:bg-emerald-50 hover:text-emerald-800">
+                  <Link key={action.href} to={action.href} className="group flex items-center justify-between rounded-2xl border border-slate-200/70 bg-white px-4 py-3 text-sm font-bold text-slate-700 shadow-xs transition-colors hover:border-emerald-500/30 hover:bg-slate-50 hover:text-emerald-800">
                     <span className="flex items-center gap-3">
                       <Icon className="h-4 w-4 text-emerald-700" />
                       {action.label}
                     </span>
-                    <ChevronRight className="h-4 w-4 text-slate-400" />
+                    <ChevronRight className="h-4 w-4 text-slate-400 group-hover:text-emerald-700 group-hover:translate-x-0.5 transition-all" />
                   </Link>
                 );
               })}

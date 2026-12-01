@@ -47,3 +47,23 @@ test('Recent Incidents rows are clickable, show View chevron, and prioritize Cat
   assert.ok(dashboardSource.includes('hover:bg-slate-50'), 'Recent Incidents rows must include hover:bg-slate-50');
   assert.ok(dashboardSource.includes('bg-rose-100 text-rose-800 border-rose-300 font-bold'), 'Cat III badges must use high-contrast priority styling');
 });
+
+test('System Admin Dashboard uses concise scannable labels, clean headings, and single-line status pills', () => {
+  assert.ok(!dashboardSource.includes('from-emerald-800 to-teal-700 px-6 py-4 text-white'), 'Solid green Platform Administration banner must be removed');
+  assert.ok(!dashboardSource.includes('Platform Administration'), 'Redundant Platform Administration heading must be removed');
+  assert.ok(dashboardSource.includes('<Header title="System Dashboard"'), 'Header title must be simplified to System Dashboard');
+  assert.ok(dashboardSource.includes('title="Pending Requests"'), 'KPI card must use concise Pending Requests label');
+  assert.ok(dashboardSource.includes('helper="All accounts"'), 'Total Users card must use concise label');
+  assert.ok(dashboardSource.includes('helper="Currently active"'), 'Active Users card must use concise label');
+  assert.ok(dashboardSource.includes('helper="Awaiting review"'), 'Pending Requests card must use concise label');
+  assert.ok(dashboardSource.includes('helper="Unread alerts"'), 'System Notifications card must use concise label');
+  assert.ok(dashboardSource.includes('title="Recent Activity"') && dashboardSource.includes('helper="Latest audit entries."'), 'Recent Activity panel must use concise copy');
+  assert.ok(dashboardSource.includes('<SystemPanel title="Users by Role">'), 'Users by Role panel must omit unnecessary subtitle');
+  assert.ok(dashboardSource.includes('xl:grid-cols-5 items-stretch'), 'System KPI row must stretch cards to equal height');
+  assert.ok(dashboardSource.includes('alertAccent={failedLoginAttempts > 0}'), 'Failed / Suspicious Logins card must accent when > 0');
+  assert.ok(dashboardSource.includes('function getAuditActionVariant'), 'Audit activity table must use semantic action badges');
+  assert.ok(dashboardSource.includes('function formatCompactTimestamp'), 'Audit activity table must format compact single-line timestamps');
+  assert.ok(dashboardSource.includes("role.count > 0 ? `${Math.round((role.count / maxRoleCount) * 100)}%` : '0%'"), 'Role distribution bars must be strictly proportional');
+  assert.ok(dashboardSource.includes('shrink-0 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-bold'), 'System Status pills must stay single-line');
+  assert.ok(dashboardSource.includes('hover:bg-slate-50 hover:text-emerald-800'), 'Quick Actions must use hover:bg-slate-50');
+});
