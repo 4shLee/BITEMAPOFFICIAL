@@ -21,7 +21,7 @@ import { canAccessPath, getRoleLabel, getStoredUser, getUserDisplayName, getUser
 
 const mainNav = [
   { path: '/dashboard',    icon: LayoutDashboard, label: 'Dashboard' },
-  { path: '/incidents',    icon: AlertCircle,     label: 'Incident Management' },
+  { path: '/incidents',    icon: AlertCircle,     label: 'Incidents' },
   { path: '/patients',     icon: Users,           label: 'Patient Registry' },
   { path: '/pep-schedule', icon: Syringe,         label: 'PEP Schedule' },
   { path: '/inventory',    icon: Package,         label: 'Inventory' },
@@ -41,7 +41,7 @@ function NavItem({ path, icon: Icon, label }: { path: string; icon: LucideIcon; 
     <NavLink
       to={path}
       className={({ isActive }) =>
-        `relative flex items-center gap-3 rounded-2xl px-4 py-2 text-sm font-semibold transition-all ${
+        `relative flex items-center gap-3 rounded-2xl px-4 py-2 text-sm font-semibold whitespace-nowrap transition-all ${
           isActive
             ? 'bg-primary-bg text-primary shadow-sm shadow-emerald-900/5'
             : 'text-muted-foreground hover:bg-slate-50 hover:text-foreground'
@@ -54,7 +54,7 @@ function NavItem({ path, icon: Icon, label }: { path: string; icon: LucideIcon; 
             <span className="absolute left-1 top-1/2 h-6 w-1 -translate-y-1/2 rounded-full bg-primary" />
           )}
           <Icon className={`h-[18px] w-[18px] shrink-0 ${isActive ? 'text-primary' : 'text-slate-400'}`} />
-          <span>{label}</span>
+          <span className="truncate">{label}</span>
         </>
       )}
     </NavLink>
@@ -116,7 +116,7 @@ export function Sidebar() {
     <aside
       className="fixed left-0 top-0 z-20 flex h-screen w-64 flex-col border-r border-sidebar-border bg-sidebar"
     >
-      <div className="border-b border-sidebar-border px-5 pb-4 pt-4">
+      <div className="border-b border-sidebar-border px-5 pb-3.5 pt-3.5">
         <div className="flex items-center gap-3">
           <div
             className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl shadow-sm shadow-emerald-900/20"
@@ -131,10 +131,10 @@ export function Sidebar() {
         </div>
       </div>
 
-      <nav className="flex-1 space-y-3 overflow-y-auto px-3 py-3">
+      <nav className="flex-1 space-y-2.5 overflow-y-auto px-3 py-2.5">
         {visibleMainNav.length > 0 && (
           <div>
-            <p className="text-xs font-semibold text-slate-400 uppercase tracking-widest px-4 mb-1.5">
+            <p className="text-xs font-semibold text-slate-400 uppercase tracking-widest px-4 mb-1">
               Menu
             </p>
             <ul className="space-y-0.5">
@@ -147,7 +147,7 @@ export function Sidebar() {
 
         {visibleSystemNav.length > 0 && (
           <div>
-            <p className="text-xs font-semibold text-slate-400 uppercase tracking-widest px-4 mb-1.5">
+            <p className="text-xs font-semibold text-slate-400 uppercase tracking-widest px-4 mb-1">
               General
             </p>
             <ul className="space-y-0.5">
@@ -159,18 +159,7 @@ export function Sidebar() {
         )}
       </nav>
 
-      <div className="mx-3 mb-2 rounded-2xl p-3 text-white shadow-lg shadow-emerald-900/15" style={{ background: 'radial-gradient(circle at top right, rgba(52, 211, 153, 0.55), transparent 35%), linear-gradient(135deg, #078C55 0%, #05603A 100%)' }}>
-        <p className="text-sm font-bold mb-0.5">BITEMAP System</p>
-        <p className="text-xs text-white/75 leading-snug mb-2">
-          GIS-Based Anti-Rabies Vaccination Monitoring
-        </p>
-        <div className="flex items-center gap-1.5">
-          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-green-300" />
-          <span className="text-xs font-semibold text-green-200">Role Access Active</span>
-        </div>
-      </div>
-
-      <div ref={userMenuRef} className="relative border-t border-sidebar-border px-3 pb-4 pt-3">
+      <div ref={userMenuRef} className="relative border-t border-sidebar-border px-3 pb-3 pt-2.5">
         {isUserMenuOpen && (
           <div className="absolute bottom-[76px] left-3 right-3 z-30 rounded-2xl border border-border bg-white p-2 shadow-xl shadow-slate-900/15">
             <div className="px-3 py-2 border-b border-border">
@@ -203,6 +192,10 @@ export function Sidebar() {
           <div className="flex-1 min-w-0">
             <p className="text-sm font-semibold text-foreground truncate">{displayName}</p>
             <p className="text-xs text-muted-foreground truncate">{getRoleLabel(currentUser?.role)}</p>
+            <span className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" />
+              Role Access Active
+            </span>
           </div>
           <ChevronUp className={'w-4 h-4 shrink-0 text-slate-400 transition-transform ' + (isUserMenuOpen ? 'rotate-180' : '')} />
         </button>

@@ -2,9 +2,10 @@ interface BadgeProps {
   children: React.ReactNode;
   variant?: 'success' | 'warning' | 'danger' | 'info' | 'neutral';
   size?: 'sm' | 'md';
+  className?: string;
 }
 
-export function Badge({ children, variant = 'neutral', size = 'md' }: BadgeProps) {
+export function Badge({ children, variant = 'neutral', size = 'md', className = '' }: BadgeProps) {
   const variantStyles = {
     success: 'bg-success-bg text-success border-success/20',
     warning: 'bg-warning-bg text-warning border-warning/25',
@@ -19,7 +20,7 @@ export function Badge({ children, variant = 'neutral', size = 'md' }: BadgeProps
   };
 
   return (
-    <span className={`inline-flex items-center rounded-full border font-semibold leading-none ${variantStyles[variant]} ${sizeStyles[size]}`}>
+    <span className={`inline-flex items-center rounded-full border font-semibold leading-none ${variantStyles[variant]} ${sizeStyles[size]} ${className}`}>
       {children}
     </span>
   );

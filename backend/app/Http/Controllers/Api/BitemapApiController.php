@@ -473,10 +473,8 @@ class BitemapApiController extends Controller
         $totalCases = Incident::count();
         $activeCases = Incident::where('status', 'Active')->count();
         $completedVaccinations = Incident::where('status', 'Completed')->count();
-        $pendingDoses = PepSchedule::whereIn('status', ['Pending', 'Upcoming'])->count();
-        $highRiskBarangays = Barangay::withCount('incidents')
-            ->having('incidents_count', '>=', 5)
-            ->count();
+        $caseCompletionRate = $totalCases > 0 ? (int) round(($completedVaccinations / $totalCases) * 100) : 0;
+        $highRiskBarangays = Barangay::has('incidents', '>=', 5)->count();
 
         $recentIncidents = Incident::with(['patient', 'barangay'])
             ->latest('incident_date')
@@ -520,26 +518,35 @@ class BitemapApiController extends Controller
             ];
         })->values();
 
-        // Vaccination compliance breakdown
+        // Vaccination compliance breakdown (purely PEP dose scope so counts & % sum cleanly)
         $completedDoses = PepSchedule::whereIn('status', ['Done', 'Completed'])->count();
-        $inProgressCases = Incident::where('status', 'Active')->count();
+        $rescheduledDosesCount = PepSchedule::where('status', 'Rescheduled')
+            ->where(function ($q) use ($todayStr) {
+                $q->whereNull('scheduled_date')
+                    ->orWhereDate('scheduled_date', '>=', $todayStr);
+            })
+            ->count();
         $pendingDosesCount = PepSchedule::whereIn('status', ['Pending', 'Upcoming'])
-            ->whereDate('scheduled_date', '>=', $todayStr)
+            ->where(function ($q) use ($todayStr) {
+                $q->whereNull('scheduled_date')
+                    ->orWhereDate('scheduled_date', '>=', $todayStr);
+            })
             ->count();
         $overdueDosesCount = PepSchedule::where(function ($q) use ($todayStr) {
             $q->whereIn('status', ['Overdue', 'Missed'])
               ->orWhere(function ($q2) use ($todayStr) {
-                  $q2->whereIn('status', ['Pending', 'Upcoming'])
+                  $q2->whereIn('status', ['Pending', 'Upcoming', 'Rescheduled'])
                      ->whereDate('scheduled_date', '<', $todayStr);
               });
         })->count();
 
-        $totalTracked = $completedDoses + $inProgressCases + $pendingDosesCount + $overdueDosesCount;
+        $pendingDoses = $pendingDosesCount + $rescheduledDosesCount;
+        $totalTracked = $completedDoses + $rescheduledDosesCount + $pendingDosesCount + $overdueDosesCount;
         $complianceRate = $totalTracked > 0 ? (int) round(($completedDoses / $totalTracked) * 100) : 0;
 
         $vaccinationCompliance = [
             ['name' => 'Completed', 'value' => $completedDoses, 'color' => '#0D9488'],
-            ['name' => 'In Progress', 'value' => $inProgressCases, 'color' => '#06B6D4'],
+            ['name' => 'Rescheduled', 'value' => $rescheduledDosesCount, 'color' => '#06B6D4'],
             ['name' => 'Pending', 'value' => $pendingDosesCount, 'color' => '#F59E0B'],
             ['name' => 'Missed Dose', 'value' => $overdueDosesCount, 'color' => '#F43F5E'],
         ];
@@ -631,6 +638,9 @@ class BitemapApiController extends Controller
                 'totalCases' => $totalCases,
                 'activeCases' => $activeCases,
                 'completedVaccinations' => $completedVaccinations,
+                'caseCompletionRate' => $caseCompletionRate,
+                'completedDoses' => $completedDoses,
+                'totalDoses' => $totalTracked,
                 'pendingDoses' => $pendingDoses,
                 'highRiskBarangays' => $highRiskBarangays,
                 'dosesDueToday' => $dosesDueToday,

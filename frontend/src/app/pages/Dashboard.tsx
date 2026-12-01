@@ -1,5 +1,5 @@
 import { useCallback, useState, useEffect, type ReactNode } from 'react';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import {
   Users, Syringe, Clock, MapPin, AlertTriangle,
   ChevronRight, RefreshCw, CalendarDays, Package,
@@ -13,6 +13,7 @@ import {
 import { Header } from '../components/Layout/Header';
 import { Badge } from '../components/ui/Badge';
 import { AlertBanner } from '../components/ui/AlertBanner';
+import { DigosMiniMap } from '../components/Gis/DigosMiniMap';
 import { auditLogsAPI, dashboardAPI, getErrorMessage, notificationsAPI, settingsAPI, usersAPI } from '../../lib/services/api';
 import { LoadingSpinner } from '../components/ui/LoadingSpinner';
 import { toast } from 'sonner';
@@ -38,6 +39,9 @@ type DashboardStats = {
   totalCases: number;
   activeCases: number;
   completedVaccinations: number;
+  caseCompletionRate?: number;
+  completedDoses?: number;
+  totalDoses?: number;
   pendingDoses: number;
   highRiskBarangays: number;
   dosesDueToday?: number;
@@ -150,7 +154,7 @@ function getDefaultMonthlyTrends(): MonthlyTrend[] {
 
 const defaultVaccinationCompliance: ComplianceItem[] = [
   { name: 'Completed',   value: 0, color: '#0D9488' },
-  { name: 'In Progress', value: 0, color: '#06B6D4' },
+  { name: 'Rescheduled', value: 0, color: '#06B6D4' },
   { name: 'Pending',     value: 0, color: '#F59E0B' },
   { name: 'Missed Dose', value: 0, color: '#F43F5E' },
 ];
@@ -173,15 +177,18 @@ function ChartTooltip({ active, payload, label }: { active?: boolean; payload?: 
   );
 }
 
-// ─── Shared KPI Card ────────────────────────────────────────────────────────
+// ─── Shared KPI Card & Dashboard Helpers ──────────────────────────────────────
 
-function NurseKpiCard({ title, value, helper, icon: Icon, tone, to }: {
+function NurseKpiCard({ title, value, helper, icon: Icon, tone, to, accentBorder, actionLabel, scopeLabel }: {
   title: string;
   value: number | string;
   helper: string;
   icon: LucideIcon;
   tone: 'emerald' | 'teal' | 'amber' | 'rose';
   to?: string;
+  accentBorder?: 'amber' | 'rose' | 'teal' | 'emerald';
+  actionLabel?: string;
+  scopeLabel?: string;
 }) {
   const toneClass = {
     emerald: 'bg-emerald-50 text-emerald-700 border-emerald-100 group-hover:bg-emerald-100/80',
@@ -190,29 +197,142 @@ function NurseKpiCard({ title, value, helper, icon: Icon, tone, to }: {
     rose: 'bg-rose-50 text-rose-700 border-rose-100 group-hover:bg-rose-100/80',
   }[tone];
 
+  const leftBorderClass = accentBorder === 'amber'
+    ? 'border-l-4 border-l-amber-500'
+    : accentBorder === 'rose'
+      ? 'border-l-4 border-l-rose-500'
+      : accentBorder === 'teal'
+        ? 'border-l-4 border-l-teal-600'
+        : accentBorder === 'emerald'
+          ? 'border-l-4 border-l-emerald-600'
+          : '';
+
   const content = (
-    <div className={`rounded-3xl border border-emerald-900/5 bg-white p-5 shadow-[0_14px_35px_rgba(15,23,42,0.06)] transition-all duration-200 ${to ? 'group hover:-translate-y-1 hover:shadow-[0_20px_45px_rgba(15,23,42,0.12)] hover:border-emerald-500/30 cursor-pointer' : 'hover:shadow-[0_18px_42px_rgba(15,23,42,0.09)]'}`}>
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-1.5">
-            <p className="text-sm font-semibold text-slate-600 transition-colors group-hover:text-slate-900">{title}</p>
-            {to && <ChevronRight className="w-3.5 h-3.5 text-slate-400 opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all" />}
+    <div className={`h-full flex flex-col justify-between rounded-3xl border border-emerald-900/5 bg-white p-5 shadow-[0_14px_35px_rgba(15,23,42,0.06)] transition-all duration-200 ${leftBorderClass} ${to ? 'group hover:-translate-y-1 hover:shadow-[0_20px_45px_rgba(15,23,42,0.12)] hover:border-emerald-500/30 cursor-pointer' : 'hover:shadow-[0_18px_42px_rgba(15,23,42,0.09)]'}`}>
+      <div>
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <p className="text-sm font-semibold text-slate-600 transition-colors group-hover:text-slate-900">{title}</p>
+              {scopeLabel && (
+                <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-500">
+                  {scopeLabel}
+                </span>
+              )}
+              {to && !actionLabel && (
+                <ChevronRight className="w-3.5 h-3.5 text-slate-400 opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all" />
+              )}
+            </div>
+            <p className="mt-2 text-[36px] font-semibold leading-[40px] tracking-tight text-slate-950 tabular-nums">{value}</p>
           </div>
-          <p className="mt-2 text-[36px] font-semibold leading-[40px] tracking-tight text-slate-950 tabular-nums">{value}</p>
+          <div className={'w-12 h-12 shrink-0 rounded-2xl border flex items-center justify-center shadow-sm transition-colors ' + toneClass}>
+            <Icon className="w-5 h-5" />
+          </div>
         </div>
-        <div className={'w-12 h-12 rounded-2xl border flex items-center justify-center shadow-sm transition-colors ' + toneClass}>
-          <Icon className="w-5 h-5" />
-        </div>
+        <p className="mt-2.5 text-sm font-normal leading-snug text-slate-500">{helper}</p>
       </div>
-      <p className="mt-2.5 text-sm font-normal leading-snug text-slate-500">{helper}</p>
+      {actionLabel && (
+        <p className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-amber-700 group-hover:text-amber-800 group-hover:underline">
+          {actionLabel}
+        </p>
+      )}
     </div>
   );
 
   if (to) {
-    return <Link to={to} className="block no-underline focus:outline-none">{content}</Link>;
+    return <Link to={to} className="block h-full no-underline focus:outline-none">{content}</Link>;
   }
 
   return content;
+}
+
+function ExposureCategoryBadge({
+  category,
+  getCategoryVariant,
+}: {
+  category?: string | null;
+  getCategoryVariant: (cat?: string | null) => BadgeVariant;
+}) {
+  const isCatIII = Boolean(category?.includes('III'));
+  return (
+    <Badge
+      variant={getCategoryVariant(category)}
+      className={isCatIII ? 'bg-rose-100 text-rose-800 border-rose-300 font-bold shadow-xs' : undefined}
+    >
+      {isCatIII && <span className="mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-rose-600" aria-hidden="true" />}
+      {category?.replace('Category ', 'Cat ') || '-'}
+    </Badge>
+  );
+}
+
+function GisOverviewCard({
+  highRiskAlertCount,
+  highRiskWatchlist,
+}: {
+  highRiskAlertCount: number;
+  highRiskWatchlist: HighRiskBarangay[];
+}) {
+  return (
+    <div className="overflow-hidden rounded-3xl border border-emerald-900/5 bg-white shadow-[0_14px_35px_rgba(15,23,42,0.06)] flex flex-col">
+      <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
+        <div>
+          <h2 className="text-base font-bold text-slate-950">GIS Overview</h2>
+          <p className="text-sm font-normal text-slate-500 mt-0.5">Geographic incident monitoring · All-Time</p>
+        </div>
+        <Link to="/gis-map" className="text-sm text-emerald-700 font-bold flex items-center gap-0.5 hover:underline whitespace-nowrap">
+          View GIS map <ChevronRight className="w-3 h-3" />
+        </Link>
+      </div>
+      <div className="p-5 grid grid-cols-1 sm:grid-cols-[175px_minmax(0,1fr)] gap-4 items-stretch flex-1">
+        <DigosMiniMap barangays={highRiskWatchlist} />
+
+        <div className="flex flex-col justify-between space-y-3 min-w-0">
+          <div>
+            <p className="text-xs font-semibold text-slate-700 uppercase tracking-wide">High-risk areas</p>
+            <div className="mt-1.5 flex items-center gap-2">
+              <span className={`flex items-center justify-center font-bold text-[18px] w-8 h-8 rounded-lg ${highRiskAlertCount > 0 ? 'bg-red-50 text-red-700' : 'bg-emerald-50 text-emerald-700'}`}>
+                {highRiskAlertCount}
+              </span>
+              <span className="text-sm font-medium text-slate-900">active Critical/High barangays</span>
+            </div>
+          </div>
+
+          {highRiskWatchlist.length === 0 || highRiskWatchlist.every((b) => b.cases === 0) ? (
+            <div className="rounded-2xl bg-slate-50/70 p-3.5 text-center">
+              <p className="text-sm font-medium text-slate-700">All barangays currently at Low risk</p>
+              <p className="text-xs text-slate-400 mt-0.5">0 bite incidents reported across monitored areas.</p>
+            </div>
+          ) : (
+            <>
+              {highRiskWatchlist[0] && (
+                <div className="rounded-2xl bg-slate-50/80 px-3.5 py-2.5">
+                  <p className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Top area</p>
+                  <div className="mt-0.5 flex items-baseline justify-between gap-2">
+                    <p className="text-base font-bold text-slate-950 truncate">{highRiskWatchlist[0].name}</p>
+                    <p className="text-sm font-semibold text-teal-700 tabular-nums shrink-0">
+                      {highRiskWatchlist[0].cases} case{highRiskWatchlist[0].cases !== 1 ? 's' : ''}
+                    </p>
+                  </div>
+                </div>
+              )}
+              {highRiskWatchlist.length > 1 && (
+                <div>
+                  <p className="text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1.5">Other monitored areas</p>
+                  <div className="flex flex-wrap gap-x-3 gap-y-1 text-sm">
+                    {highRiskWatchlist.slice(1, 4).map((b) => (
+                      <span key={b.name} className="text-slate-600">
+                        <span className="font-semibold text-slate-900">{b.name}</span> &middot; {b.cases}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
 }
 
 // ─── Nurse Dashboard ─────────────────────────────────────────────────────────
@@ -234,6 +354,7 @@ function NurseDashboard({
   getCategoryVariant: (cat?: string | null) => BadgeVariant;
   canCreateIncident: boolean;
 }) {
+  const navigate = useNavigate();
   const dueToday = Number(stats.dosesDueToday ?? todaySchedules.length);
   const overdueDoses = Number(stats.overdueDoses ?? 0);
   const followUpPatients = Number(stats.activeCases ?? recentIncidents.length);
@@ -251,16 +372,18 @@ function NurseDashboard({
           <AlertBanner
             variant="warning"
             message={`Inventory attention needed: ${lowStockItems[0].item_name || lowStockItems[0].name} has ${lowStockItems[0].current_stock ?? lowStockItems[0].stock} ${lowStockItems[0].unit || 'units'} remaining.`}
+            actionLabel="Restock / View →"
+            actionTo="/inventory"
           />
         )}
 
-        <div className="rounded-3xl bg-gradient-to-r from-emerald-700 to-teal-600 px-6 py-4 text-white shadow-[0_18px_45px_rgba(4,120,87,0.18)] flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="text-[28px] font-bold leading-[32px]">Daily Clinic Workflow</p>
-            <p className="mt-1 text-sm font-normal text-emerald-50/90">PEP schedules, follow-ups, reminders, and supplies for today.</p>
+            <h2 className="text-2xl font-bold tracking-tight text-slate-950">Daily Clinic Workflow</h2>
+            <p className="mt-0.5 text-sm font-normal text-slate-500">PEP schedules, follow-ups, reminders, and supplies for today.</p>
           </div>
-          <div className="flex items-center gap-1.5 rounded-2xl bg-white/12 px-3 py-2 text-xs font-semibold text-emerald-50">
-            <RefreshCw className="w-3 h-3" />
+          <div className="inline-flex items-center gap-1.5 self-start sm:self-auto rounded-full border border-emerald-900/10 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-600 shadow-xs">
+            <RefreshCw className="w-3.5 h-3.5 text-teal-600" />
             <span>Updated {lastUpdated}</span>
           </div>
         </div>
@@ -404,25 +527,44 @@ function NurseDashboard({
                       <th className="text-left px-5 py-2.5">Patient</th>
                       <th className="text-left px-5 py-2.5">Category</th>
                       <th className="text-left px-5 py-2.5">Status</th>
+                      <th className="text-right px-4 py-2.5"><span className="sr-only">Action</span></th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border">
-                    {recentIncidents.slice(0, 5).map((incident) => (
-                      <tr key={incident.id} className="hover:bg-emerald-50/40 transition-colors">
-                        <td className="px-5 py-3 text-sm font-normal text-slate-500 whitespace-nowrap">
-                          {incident.incident_date ? new Date(incident.incident_date).toLocaleDateString('en-PH', { month: 'short', day: 'numeric' }) : '-'}
-                        </td>
-                        <td className="px-5 py-3 text-sm font-medium text-slate-900">{incident.patient?.full_name || '-'}</td>
-                        <td className="px-5 py-3">
-                          <Badge variant={getCategoryVariant(incident.who_category)}>
-                            {incident.who_category?.replace('Category ', 'Cat ') || '-'}
-                          </Badge>
-                        </td>
-                        <td className="px-5 py-3">
-                          <Badge variant={incident.status === 'Active' ? 'info' : 'success'}>{incident.status || '-'}</Badge>
-                        </td>
-                      </tr>
-                    ))}
+                    {recentIncidents.slice(0, 5).map((incident) => {
+                      const isCatIII = Boolean(incident.who_category?.includes('III'));
+                      return (
+                        <tr
+                          key={incident.id}
+                          tabIndex={0}
+                          onClick={() => navigate(`/incidents/${incident.id}`)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault();
+                              navigate(`/incidents/${incident.id}`);
+                            }
+                          }}
+                          className={`group cursor-pointer transition-colors ${isCatIII ? 'bg-rose-50/30 hover:bg-rose-50/60' : 'hover:bg-slate-50'}`}
+                        >
+                          <td className="px-5 py-3 text-sm font-normal text-slate-500 whitespace-nowrap">
+                            {incident.incident_date ? new Date(incident.incident_date).toLocaleDateString('en-PH', { month: 'short', day: 'numeric' }) : '-'}
+                          </td>
+                          <td className="px-5 py-3 text-sm font-medium text-slate-900">{incident.patient?.full_name || '-'}</td>
+                          <td className="px-5 py-3">
+                            <ExposureCategoryBadge category={incident.who_category} getCategoryVariant={getCategoryVariant} />
+                          </td>
+                          <td className="px-5 py-3">
+                            <Badge variant={incident.status === 'Active' ? 'info' : 'success'}>{incident.status || '-'}</Badge>
+                          </td>
+                          <td className="px-4 py-3 text-right whitespace-nowrap">
+                            <span className="inline-flex items-center gap-0.5 text-xs font-semibold text-slate-400 group-hover:text-emerald-700 transition-colors">
+                              View
+                              <ChevronRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+                            </span>
+                          </td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
@@ -527,6 +669,7 @@ function ClinicAdminDashboard({
   getCategoryVariant: (cat?: string | null) => BadgeVariant;
   isDoctor?: boolean;
 }) {
+  const navigate = useNavigate();
   const highRiskWatchlist = highRiskBarangaysList.slice(0, 5);
   const highRiskAlertCount = highRiskWatchlist.filter((barangay) => barangay.level === 'Critical' || barangay.level === 'High').length;
   const displayedHighRiskCount = Math.max(Number(stats.highRiskBarangays || 0), highRiskAlertCount);
@@ -542,6 +685,14 @@ function ClinicAdminDashboard({
     ? vaccinationCompliance.filter((d) => d.value > 0)
     : [{ name: 'No PEP records', value: 1, color: '#E2E8F0' }];
 
+  const totalDosesCount = Number(stats.totalDoses ?? totalCompliance);
+  const completedDosesCount = Number(
+    stats.completedDoses ?? (vaccinationCompliance.find((d) => d.name === 'Completed')?.value || 0),
+  );
+  const caseCompletionRate = Number(
+    stats.caseCompletionRate ?? (stats.totalCases > 0 ? Math.round((stats.completedVaccinations / stats.totalCases) * 100) : 0),
+  );
+
   return (
     <div className="flex-1 min-w-0 bg-[#f3f7f5]" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
       <Header title="Dashboard" breadcrumbs={['Home', 'Dashboard']} />
@@ -551,20 +702,24 @@ function ClinicAdminDashboard({
           <AlertBanner
             variant="warning"
             message={`Inventory attention needed: ${lowStockItems[0].item_name || lowStockItems[0].name} has ${lowStockItems[0].current_stock ?? lowStockItems[0].stock} ${lowStockItems[0].unit || 'units'} remaining.`}
+            actionLabel="Restock / View →"
+            actionTo="/inventory"
           />
         )}
 
-        <div className="rounded-3xl bg-gradient-to-r from-emerald-700 to-teal-600 px-6 py-4 text-white shadow-[0_18px_45px_rgba(4,120,87,0.18)] flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="text-[28px] font-bold leading-[32px]">{isDoctor ? 'Clinical & Epidemiological Overview' : 'Clinic Operations Overview'}</p>
-            <p className="mt-1 text-sm font-normal text-emerald-50/90">
+            <h2 className="text-2xl font-bold tracking-tight text-slate-950">
+              {isDoctor ? 'Clinical & Epidemiological Overview' : 'Clinic Operations Overview'}
+            </h2>
+            <p className="mt-0.5 text-sm font-normal text-slate-500">
               {isDoctor
                 ? 'Medical oversight for rabies exposures, patient PEP adherence, animal vectors, and GIS incidence.'
                 : 'Clinic-wide monitoring for incidents, PEP compliance, inventory, GIS, and reports.'}
             </p>
           </div>
-          <div className="flex items-center gap-1.5 rounded-2xl bg-white/12 px-3 py-2 text-xs font-semibold text-emerald-50">
-            <RefreshCw className="w-3 h-3" />
+          <div className="inline-flex items-center gap-1.5 self-start sm:self-auto rounded-full border border-emerald-900/10 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-600 shadow-xs">
+            <RefreshCw className="w-3.5 h-3.5 text-teal-600" />
             <span>Updated {lastUpdated}</span>
           </div>
         </div>
@@ -573,6 +728,7 @@ function ClinicAdminDashboard({
           <NurseKpiCard
             title="Total Bite Cases"
             value={stats.totalCases}
+            scopeLabel="All-Time"
             helper={stats.totalCases > 0 ? 'All bite incidents logged for clinic monitoring.' : 'No bite incident cases logged yet.'}
             icon={Users}
             tone="emerald"
@@ -581,7 +737,10 @@ function ClinicAdminDashboard({
           <NurseKpiCard
             title="Completed PEP"
             value={stats.completedVaccinations}
-            helper={hasComplianceData ? `${complianceRate}% of tracked PEP cycles completed.` : 'No PEP vaccination cycles tracked yet.'}
+            scopeLabel="All-Time"
+            helper={stats.totalCases > 0
+              ? `${caseCompletionRate}% of ${stats.totalCases} logged bite cases completed.`
+              : 'No PEP vaccination cycles tracked yet.'}
             icon={Syringe}
             tone="teal"
             to="/pep-schedule"
@@ -589,7 +748,12 @@ function ClinicAdminDashboard({
           <NurseKpiCard
             title="Pending Follow-ups"
             value={stats.pendingDoses}
-            helper={stats.pendingDoses > 0 ? 'Upcoming or pending PEP doses needing review.' : 'No pending PEP doses queued.'}
+            scopeLabel="All-Time"
+            accentBorder="amber"
+            actionLabel="Review due →"
+            helper={stats.pendingDoses > 0
+              ? `${stats.pendingDoses} upcoming or rescheduled PEP dose${stats.pendingDoses === 1 ? '' : 's'} queued.`
+              : 'No pending PEP doses queued.'}
             icon={Clock}
             tone="amber"
             to="/pep-schedule"
@@ -597,10 +761,11 @@ function ClinicAdminDashboard({
           <NurseKpiCard
             title="High-Risk Barangays"
             value={displayedHighRiskCount}
+            scopeLabel="All-Time"
             helper={displayedHighRiskCount > 0 ? `${displayedHighRiskCount} critical/high area(s) under active monitoring.` : 'All monitored areas within safe threshold.'}
             icon={MapPin}
             tone={displayedHighRiskCount > 0 ? 'rose' : 'emerald'}
-            to="/gis"
+            to="/gis-map"
           />
         </div>
 
@@ -609,7 +774,7 @@ function ClinicAdminDashboard({
             <div className="px-6 py-4 border-b border-slate-100 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
               <div>
                 <h2 className="text-base font-bold text-slate-950">Monthly Bite Incident Trends</h2>
-                <p className="text-sm font-normal text-slate-500 mt-0.5">Cases reported vs. vaccinated for the last 6 months</p>
+                <p className="text-sm font-normal text-slate-500 mt-0.5">Cases reported vs. doses administered · Last 6 Months</p>
               </div>
               <div className="flex flex-wrap items-center gap-3 text-sm font-medium text-slate-500">
                 <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm" style={{ background: '#64748B' }} /> Bite Cases</span>
@@ -619,12 +784,12 @@ function ClinicAdminDashboard({
             <div className="px-5 pt-4 pb-5">
               <ResponsiveContainer width="100%" height={210}>
                 <BarChart data={monthlyTrends} barGap={3} barCategoryGap="28%" margin={{ top: 2, right: 6, left: -18, bottom: 0 }}>
-                  <CartesianGrid key="bc-grid" strokeDasharray="3 3" stroke="#F1F5F9" vertical={false} />
+                  <CartesianGrid key="bc-grid" strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
                   <XAxis key="bc-xaxis" dataKey="month" tick={{ fontSize: 12, fill: '#64748B' }} axisLine={false} tickLine={false} />
                   <YAxis key="bc-yaxis" tick={{ fontSize: 12, fill: '#64748B' }} axisLine={false} tickLine={false} allowDecimals={false} />
                   <Tooltip key="bc-tooltip" content={<ChartTooltip />} cursor={{ fill: '#F0FDFA' }} />
-                  <Bar key="bc-bar-cases" dataKey="cases" name="Bite Cases" fill="#64748B" radius={[5, 5, 0, 0]} />
-                  <Bar key="bc-bar-vaccinated" dataKey="vaccinated" name="Vaccinated" fill="#0D9488" radius={[5, 5, 0, 0]} />
+                  <Bar key="bc-bar-cases" dataKey="cases" name="Bite Cases" fill="#64748B" radius={[4, 4, 0, 0]} />
+                  <Bar key="bc-bar-vaccinated" dataKey="vaccinated" name="Vaccinated" fill="#0D9488" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
               {!hasMonthlyData && (
@@ -642,7 +807,9 @@ function ClinicAdminDashboard({
           <div className="overflow-hidden rounded-3xl border border-emerald-900/5 bg-white shadow-[0_14px_35px_rgba(15,23,42,0.06)]">
             <div className="px-6 py-4 border-b border-slate-100">
               <h2 className="text-base font-bold text-slate-950">Vaccination Compliance</h2>
-              <p className="text-sm font-normal text-slate-500 mt-0.5">Current PEP cycle status</p>
+              <p className="text-sm font-normal text-slate-500 mt-0.5">
+                {hasComplianceData ? `PEP dose status · All-Time (${totalDosesCount} doses)` : 'PEP dose status · All-Time'}
+              </p>
             </div>
             <div className="px-5 py-4">
               <div className="flex justify-center">
@@ -668,7 +835,7 @@ function ClinicAdminDashboard({
                       {hasComplianceData ? `${complianceRate}%` : '0%'}
                     </p>
                     <p className={`mt-1 text-xs font-medium ${hasComplianceData ? 'text-slate-500' : 'text-slate-400'}`}>
-                      {hasComplianceData ? 'Completed' : 'No records'}
+                      {hasComplianceData ? `${completedDosesCount}/${totalDosesCount} doses` : 'No records'}
                     </p>
                   </div>
                 </div>
@@ -696,7 +863,7 @@ function ClinicAdminDashboard({
             <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
               <div>
                 <h2 className="text-base font-bold text-slate-950">Recent Incidents</h2>
-                <p className="text-sm font-normal text-slate-500 mt-0.5">Latest 5 bite cases reported</p>
+                <p className="text-sm font-normal text-slate-500 mt-0.5">Latest 5 bite cases reported · Click a row to inspect</p>
               </div>
               <Link to="/incidents" className="text-sm text-emerald-700 font-bold flex items-center gap-0.5 hover:underline">
                 View all incidents <ChevronRight className="w-3 h-3" />
@@ -720,20 +887,43 @@ function ClinicAdminDashboard({
                       <th className="px-5 py-2.5 text-left">Barangay</th>
                       <th className="px-5 py-2.5 text-left">Category</th>
                       <th className="px-5 py-2.5 text-left">Status</th>
+                      <th className="px-4 py-2.5 text-right"><span className="sr-only">Action</span></th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
-                    {recentIncidentRows.map((incident) => (
-                      <tr key={incident.id} className="hover:bg-emerald-50/40 transition-colors">
-                        <td className="px-5 py-3 text-sm text-slate-500 whitespace-nowrap">
-                          {incident.incident_date ? new Date(incident.incident_date).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' }) : '-'}
-                        </td>
-                        <td className="px-5 py-3 text-sm font-semibold text-slate-900">{incident.patient?.full_name || '-'}</td>
-                        <td className="px-5 py-3 text-sm text-slate-500">{incident.barangay?.name || '-'}</td>
-                        <td className="px-5 py-3"><Badge variant={getCategoryVariant(incident.who_category)}>{incident.who_category?.replace('Category ', 'Cat ') || '-'}</Badge></td>
-                        <td className="px-5 py-3"><Badge variant={incident.status === 'Active' ? 'info' : 'success'}>{incident.status || '-'}</Badge></td>
-                      </tr>
-                    ))}
+                    {recentIncidentRows.map((incident) => {
+                      const isCatIII = Boolean(incident.who_category?.includes('III'));
+                      return (
+                        <tr
+                          key={incident.id}
+                          tabIndex={0}
+                          onClick={() => navigate(`/incidents/${incident.id}`)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault();
+                              navigate(`/incidents/${incident.id}`);
+                            }
+                          }}
+                          className={`group cursor-pointer transition-colors ${isCatIII ? 'bg-rose-50/30 hover:bg-rose-50/60' : 'hover:bg-slate-50'}`}
+                        >
+                          <td className="px-5 py-3 text-sm text-slate-500 whitespace-nowrap">
+                            {incident.incident_date ? new Date(incident.incident_date).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' }) : '-'}
+                          </td>
+                          <td className="px-5 py-3 text-sm font-semibold text-slate-900">{incident.patient?.full_name || '-'}</td>
+                          <td className="px-5 py-3 text-sm text-slate-500">{incident.barangay?.name || '-'}</td>
+                          <td className="px-5 py-3">
+                            <ExposureCategoryBadge category={incident.who_category} getCategoryVariant={getCategoryVariant} />
+                          </td>
+                          <td className="px-5 py-3"><Badge variant={incident.status === 'Active' ? 'info' : 'success'}>{incident.status || '-'}</Badge></td>
+                          <td className="px-4 py-3 text-right whitespace-nowrap">
+                            <span className="inline-flex items-center gap-0.5 text-xs font-semibold text-slate-400 group-hover:text-emerald-700 transition-colors">
+                              View
+                              <ChevronRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+                            </span>
+                          </td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
@@ -783,64 +973,18 @@ function ClinicAdminDashboard({
           )}
 
           {isDoctor && (
-            <div className="overflow-hidden rounded-3xl border border-emerald-900/5 bg-white shadow-[0_14px_35px_rgba(15,23,42,0.06)] flex flex-col">
-              <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
-                <div>
-                  <h2 className="text-base font-bold text-slate-950">GIS Overview</h2>
-                  <p className="text-sm font-normal text-slate-500 mt-0.5">Geographic incident monitoring</p>
-                </div>
-                <Link to="/gis-map" className="text-sm text-emerald-700 font-bold flex items-center gap-0.5 hover:underline whitespace-nowrap">
-                  View GIS map <ChevronRight className="w-3 h-3" />
-                </Link>
-              </div>
-              <div className="p-5 space-y-4 flex-1">
-                <div>
-                  <p className="text-xs font-semibold text-slate-700 uppercase tracking-wide">High-risk areas</p>
-                  <div className="mt-1.5 flex items-center gap-2">
-                    <span className={`flex items-center justify-center font-bold text-[18px] w-8 h-8 rounded-lg ${highRiskAlertCount > 0 ? 'bg-red-50 text-red-700' : 'bg-emerald-50 text-emerald-700'}`}>
-                      {highRiskAlertCount}
-                    </span>
-                    <span className="text-sm font-medium text-slate-900">active Critical/High barangays</span>
-                  </div>
-                </div>
-                {highRiskWatchlist.length === 0 || highRiskWatchlist.every((b) => b.cases === 0) ? (
-                  <div className="rounded-2xl bg-slate-50/70 p-3.5 text-center">
-                    <p className="text-sm font-medium text-slate-700">All barangays currently at Low risk</p>
-                    <p className="text-xs text-slate-400 mt-0.5">0 bite incidents reported across monitored areas.</p>
-                  </div>
-                ) : (
-                  <>
-                    {highRiskWatchlist[0] && (
-                      <div>
-                        <p className="text-xs font-semibold text-slate-700 uppercase tracking-wide">Top area</p>
-                        <p className="mt-1 text-base font-bold text-slate-950">{highRiskWatchlist[0].name}</p>
-                        <p className="text-sm text-slate-500">{highRiskWatchlist[0].cases} case{highRiskWatchlist[0].cases !== 1 ? 's' : ''}</p>
-                      </div>
-                    )}
-                    {highRiskWatchlist.length > 1 && (
-                      <div>
-                        <p className="text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1.5">Other monitored areas</p>
-                        <div className="flex flex-wrap gap-x-3 gap-y-1 text-sm">
-                          {highRiskWatchlist.slice(1, 4).map((b) => (
-                            <span key={b.name} className="text-slate-600">
-                              <span className="font-semibold text-slate-900">{b.name}</span> &middot; {b.cases}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                  </>
-                )}
-              </div>
-            </div>
+            <GisOverviewCard
+              highRiskAlertCount={highRiskAlertCount}
+              highRiskWatchlist={highRiskWatchlist}
+            />
           )}
         </div>
 
-        <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <div className="overflow-hidden rounded-3xl border border-emerald-900/5 bg-white shadow-[0_14px_35px_rgba(15,23,42,0.06)]">
             <div className="px-6 py-4 border-b border-slate-100">
               <h2 className="text-base font-bold text-slate-950">Biting Animal Types</h2>
-              <p className="text-sm font-normal text-slate-500 mt-0.5">Distribution of reported incidents</p>
+              <p className="text-sm font-normal text-slate-500 mt-0.5">Distribution of reported incidents · All-Time</p>
             </div>
             <div className="px-5 py-4 space-y-4">
               {animalTypeDistribution.length === 0 ? (
@@ -870,55 +1014,39 @@ function ClinicAdminDashboard({
             </div>
           </div>
 
-          {!isDoctor && (
-            <div className="overflow-hidden rounded-3xl border border-emerald-900/5 bg-white shadow-[0_14px_35px_rgba(15,23,42,0.06)] flex flex-col">
-              <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
-                <div>
-                  <h2 className="text-base font-bold text-slate-950">GIS Overview</h2>
-                  <p className="text-sm font-normal text-slate-500 mt-0.5">Geographic incident monitoring</p>
-                </div>
-                <Link to="/gis-map" className="text-sm text-emerald-700 font-bold flex items-center gap-0.5 hover:underline whitespace-nowrap">
-                  View GIS map <ChevronRight className="w-3 h-3" />
-                </Link>
+          {!isDoctor ? (
+            <GisOverviewCard
+              highRiskAlertCount={highRiskAlertCount}
+              highRiskWatchlist={highRiskWatchlist}
+            />
+          ) : (
+            <div className="overflow-hidden rounded-3xl border border-emerald-900/5 bg-white shadow-[0_14px_35px_rgba(15,23,42,0.06)]">
+              <div className="px-6 py-4 border-b border-slate-100">
+                <h2 className="text-base font-bold text-slate-950">Clinical Quick Actions</h2>
+                <p className="text-sm font-normal text-slate-500 mt-0.5">Direct shortcuts for patient exposure & PEP review</p>
               </div>
-              <div className="p-5 space-y-4 flex-1">
-                <div>
-                  <p className="text-xs font-semibold text-slate-700 uppercase tracking-wide">High-risk areas</p>
-                  <div className="mt-1.5 flex items-center gap-2">
-                    <span className={`flex items-center justify-center font-bold text-[18px] w-8 h-8 rounded-lg ${highRiskAlertCount > 0 ? 'bg-red-50 text-red-700' : 'bg-emerald-50 text-emerald-700'}`}>
-                      {highRiskAlertCount}
-                    </span>
-                    <span className="text-sm font-medium text-slate-900">active Critical/High barangays</span>
-                  </div>
-                </div>
-                {highRiskWatchlist.length === 0 || highRiskWatchlist.every((b) => b.cases === 0) ? (
-                  <div className="rounded-2xl bg-slate-50/70 p-3.5 text-center">
-                    <p className="text-sm font-medium text-slate-700">All barangays currently at Low risk</p>
-                    <p className="text-xs text-slate-400 mt-0.5">0 bite incidents reported across monitored areas.</p>
-                  </div>
-                ) : (
-                  <>
-                    {highRiskWatchlist[0] && (
-                      <div>
-                        <p className="text-xs font-semibold text-slate-700 uppercase tracking-wide">Top area</p>
-                        <p className="mt-1 text-base font-bold text-slate-950">{highRiskWatchlist[0].name}</p>
-                        <p className="text-sm text-slate-500">{highRiskWatchlist[0].cases} case{highRiskWatchlist[0].cases !== 1 ? 's' : ''}</p>
-                      </div>
-                    )}
-                    {highRiskWatchlist.length > 1 && (
-                      <div>
-                        <p className="text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1.5">Other monitored areas</p>
-                        <div className="flex flex-wrap gap-x-3 gap-y-1 text-sm">
-                          {highRiskWatchlist.slice(1, 4).map((b) => (
-                            <span key={b.name} className="text-slate-600">
-                              <span className="font-semibold text-slate-900">{b.name}</span> &middot; {b.cases}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                  </>
-                )}
+              <div className="p-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {[
+                  { href: '/incidents', label: 'Review Incidents', icon: ClipboardPlus },
+                  { href: '/pep-schedule', label: 'PEP Schedule', icon: Syringe },
+                  { href: '/gis-map', label: 'Open GIS Map', icon: MapPin },
+                  { href: '/reports', label: 'Clinic Reports', icon: Activity },
+                ].map((action) => {
+                  const Icon = action.icon;
+                  return (
+                    <Link
+                      key={action.href}
+                      to={action.href}
+                      className="flex items-center justify-between rounded-2xl border border-slate-200/70 bg-slate-50/70 px-4 py-3 text-sm font-semibold text-slate-700 transition-colors hover:border-emerald-500/30 hover:bg-emerald-50 hover:text-emerald-800"
+                    >
+                      <span className="flex items-center gap-2.5">
+                        <Icon className="h-4 w-4 text-emerald-700" />
+                        {action.label}
+                      </span>
+                      <ChevronRight className="h-4 w-4 text-slate-400" />
+                    </Link>
+                  );
+                })}
               </div>
             </div>
           )}
@@ -1293,14 +1421,13 @@ export function Dashboard() {
         if (sumCompliance > 0) {
           setVaccinationCompliance(rawCompliance);
         } else if (result.stats) {
-          const completed = Number(statsData.completedVaccinations || 0);
-          const active = Number(statsData.activeCases || 0);
+          const completed = Number(statsData.completedDoses ?? 0);
           const pending = Number(statsData.pendingDoses || 0);
           const overdue = Number(statsData.overdueDoses || 0);
-          if (completed > 0 || active > 0 || pending > 0 || overdue > 0) {
+          if (completed > 0 || pending > 0 || overdue > 0) {
             setVaccinationCompliance([
               { name: 'Completed', value: completed, color: '#0D9488' },
-              { name: 'In Progress', value: active, color: '#06B6D4' },
+              { name: 'Rescheduled', value: 0, color: '#06B6D4' },
               { name: 'Pending', value: pending, color: '#F59E0B' },
               { name: 'Missed Dose', value: overdue, color: '#F43F5E' },
             ]);
