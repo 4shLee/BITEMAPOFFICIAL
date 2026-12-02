@@ -23,11 +23,9 @@ interface StockAdjustmentModalProps {
     }>;
   };
   onClose: (shouldReload?: boolean) => void;
-  mode?: 'adjust' | 'usage';
 }
 
-export function StockAdjustmentModal({ item, onClose, mode = 'adjust' }: StockAdjustmentModalProps) {
-  const isUsageMode = mode === 'usage';
+export function StockAdjustmentModal({ item, onClose }: StockAdjustmentModalProps) {
   const hasBatches = (item.batches?.length || 0) > 0;
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({
@@ -101,27 +99,22 @@ export function StockAdjustmentModal({ item, onClose, mode = 'adjust' }: StockAd
         notes: formData.notes.trim(),
       });
 
-      toast.success(isUsageMode ? 'Stock usage recorded successfully' : 'Stock adjusted successfully');
+      toast.success('Stock adjusted successfully');
       onClose(true);
     } catch (error: unknown) {
-      toast.error(getErrorMessage(error, isUsageMode ? 'Failed to record stock usage' : 'Failed to adjust stock'));
+      toast.error(getErrorMessage(error, 'Failed to adjust stock'));
     } finally {
       setLoading(false);
     }
   };
 
-  const transactionTypeOptions = isUsageMode
-    ? [
-        { value: 'Used', label: 'Used (Subtract from Stock)' },
-        { value: 'Dispensed', label: 'Dispensed (Subtract from Stock)' },
-      ]
-    : [
-        { value: 'Used', label: 'Used (Subtract from Stock)' },
-        { value: 'Dispensed', label: 'Dispensed (Subtract from Stock)' },
-        { value: 'Damaged', label: 'Damaged / Wastage (Subtract from Stock)' },
-        { value: 'Expired', label: 'Expired Write-off (Subtract from Stock)' },
-        { value: 'Adjustment', label: hasBatches ? 'Inventory Count Correction (Set Exact Lot Remaining)' : 'Inventory Count Correction (Set Exact Stock)' },
-      ];
+  const transactionTypeOptions = [
+    { value: 'Used', label: 'Used (Subtract from Stock)' },
+    { value: 'Dispensed', label: 'Dispensed (Subtract from Stock)' },
+    { value: 'Damaged', label: 'Damaged / Wastage (Subtract from Stock)' },
+    { value: 'Expired', label: 'Expired Write-off (Subtract from Stock)' },
+    { value: 'Adjustment', label: hasBatches ? 'Inventory Count Correction (Set Exact Lot Remaining)' : 'Inventory Count Correction (Set Exact Stock)' },
+  ];
 
   const today = new Date().toISOString().split('T')[0];
   const batchOptions = [
@@ -129,9 +122,7 @@ export function StockAdjustmentModal({ item, onClose, mode = 'adjust' }: StockAd
     ...(item.batches || [])
       .filter((batch) => {
         if (isAdjustment) return true;
-        const hasStock = Number(batch.quantity_remaining || 0) > 0;
-        const isNotExpired = !batch.expiry_date || batch.expiry_date >= today;
-        return hasStock && (!isUsageMode || isNotExpired);
+        return Number(batch.quantity_remaining || 0) > 0;
       })
       .map((batch) => ({
         value: String(batch.id),
@@ -144,11 +135,9 @@ export function StockAdjustmentModal({ item, onClose, mode = 'adjust' }: StockAd
       <div className="w-full max-w-xl overflow-hidden rounded-3xl border border-border bg-card shadow-2xl">
         <div className="flex items-center justify-between border-b border-border px-5 py-4">
           <div>
-            <h2 className="text-lg font-extrabold text-foreground">{isUsageMode ? 'Record Stock Usage' : 'Adjust Stock'}</h2>
+            <h2 className="text-lg font-extrabold text-foreground">Adjust Stock</h2>
             <p className="text-sm font-medium text-muted-foreground">
-              {isUsageMode
-                ? `Record usage or dispensing for ${item.item_name}.`
-                : `Record stock deductions, wastage, or count corrections for ${item.item_name}.`}
+              Record stock deductions, wastage, or count corrections for {item.item_name}.
             </p>
           </div>
           <button
@@ -178,11 +167,9 @@ export function StockAdjustmentModal({ item, onClose, mode = 'adjust' }: StockAd
               </div>
             </div>
 
-            {!isUsageMode && (
-              <div className="rounded-xl border border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
-                To receive new stock deliveries with a lot number and expiry date, use <span className="font-semibold text-foreground">Add Batch / Restock</span> instead.
-              </div>
-            )}
+            <div className="rounded-xl border border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
+              To receive new stock deliveries with a lot number and expiry date, use <span className="font-semibold text-foreground">Add Batch / Restock</span> instead.
+            </div>
 
             <Select
               label="Adjustment / Usage Type"
@@ -257,11 +244,7 @@ export function StockAdjustmentModal({ item, onClose, mode = 'adjust' }: StockAd
                 value={formData.notes}
                 onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
                 className="h-20 w-full resize-none rounded-xl border border-input bg-input-background px-3 py-2 text-sm focus:border-primary/60 focus:outline-none focus:ring-2 focus:ring-primary/20"
-                placeholder={
-                  isUsageMode
-                    ? 'Optional usage notes, patient reference, or remarks...'
-                    : 'Reason for stock adjustment, wastage, or count correction...'
-                }
+                placeholder="Reason for stock adjustment, wastage, or count correction..."
                 required={REQUIRES_REASON.includes(formData.transaction_type)}
               />
             </div>
@@ -277,7 +260,7 @@ export function StockAdjustmentModal({ item, onClose, mode = 'adjust' }: StockAd
               Cancel
             </Button>
             <Button type="submit" variant="primary" disabled={loading || wouldGoNegative || wouldExceedBatch}>
-              {loading ? (isUsageMode ? 'Recording...' : 'Saving...') : (isUsageMode ? 'Record Usage' : 'Save Stock Adjustment')}
+              {loading ? 'Saving...' : 'Save Stock Adjustment'}
             </Button>
           </div>
         </form>

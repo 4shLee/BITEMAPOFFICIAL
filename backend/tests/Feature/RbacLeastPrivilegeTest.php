@@ -332,12 +332,21 @@ class RbacLeastPrivilegeTest extends TestCase
         $this->getJson('/api/settings')->assertStatus(403);
         $this->getJson('/api/audit-logs')->assertStatus(403);
 
-        // nurse_vaccinator: allowed patients, incidents, pep-schedule, inventory; denied reports, inventory deletion, users, settings, audit-logs
+        $inventory = \App\Models\Inventory::create([
+            'item_name' => 'Anti-Rabies Vaccine',
+            'item_type' => 'Vaccine',
+            'current_stock' => 10,
+            'unit' => 'Vials',
+            'reorder_level' => 2,
+        ]);
+
+        // nurse_vaccinator: allowed patients, incidents, pep-schedule, inventory (read); denied inventory mutations, reports, patient deletion, users, settings, audit-logs
         Sanctum::actingAs($nurse);
         $this->getJson('/api/patients')->assertOk();
         $this->getJson('/api/incidents')->assertOk();
         $this->getJson('/api/pep-schedule')->assertOk();
         $this->getJson('/api/inventory')->assertOk();
+        $this->putJson("/api/inventory/{$inventory->id}", ['reorder_level' => 5])->assertStatus(403);
         $this->getJson('/api/gis/heatmap')->assertOk();
         $this->getJson('/api/reports/summary')->assertStatus(403);
         $this->deleteJson("/api/patients/{$patient->id}")->assertStatus(403);

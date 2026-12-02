@@ -23,7 +23,6 @@ export type PermissionAction =
   | 'inventory.update'
   | 'inventory.delete'
   | 'inventory.adjust_stock'
-  | 'inventory.record_usage'
   | 'notifications.send'
   | 'reports.view'
   | 'audit_logs.view'
@@ -105,7 +104,6 @@ const ACTION_PERMISSIONS: Record<PermissionAction, string[]> = {
   'inventory.update': ['clinic_admin'],
   'inventory.delete': ['clinic_admin'],
   'inventory.adjust_stock': ['clinic_admin'],
-  'inventory.record_usage': ['nurse_vaccinator'],
   'notifications.send': ['clinic_admin', 'nurse_vaccinator'],
   'reports.view': ['clinic_admin', 'doctor'],
   'audit_logs.view': ['system_admin', 'clinic_admin'],

@@ -63,7 +63,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/inventory', [BitemapApiController::class, 'storeInventory'])
         ->middleware('role:clinic_admin');
     Route::put('/inventory/{inventory}', [BitemapApiController::class, 'updateInventory'])
-        ->middleware('role:clinic_admin,nurse_vaccinator');
+        ->middleware('role:clinic_admin');
     Route::delete('/inventory/{inventory}', [BitemapApiController::class, 'deleteInventory'])
         ->middleware('role:clinic_admin');
     Route::get('/inventory/{inventory}/batches', [BitemapApiController::class, 'inventoryBatches'])

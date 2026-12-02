@@ -334,6 +334,47 @@ class PepDoseInventoryWorkflowTest extends TestCase
         ]);
     }
 
+    public function test_only_clinic_admin_can_update_inventory_while_nurse_vaccinator_retains_pep_dose_usage(): void
+    {
+        $admin = $this->actingAsRole('clinic_admin');
+        [$schedule, $inventory, $batch] = $this->createDoseInventoryContext($admin);
+
+        // Unauthorized roles (nurse_vaccinator, doctor, and system_admin)
+        // must receive 403 when attempting to edit metadata or manually adjust stock via PUT /api/inventory/{inventory}.
+        foreach (['nurse_vaccinator', 'doctor', 'system_admin'] as $forbiddenRole) {
+            $this->actingAsRole($forbiddenRole);
+
+            $this->putJson('/api/inventory/'.$inventory->id, [
+                'reorder_level' => 99,
+            ])->assertForbidden();
+
+            $this->putJson('/api/inventory/'.$inventory->id, [
+                'current_stock' => 4,
+                'inventory_batch_id' => $batch->id,
+                'transaction_type' => 'Used',
+                'transaction_date' => '2026-07-20',
+                'notes' => 'Unauthorized direct inventory update attempt.',
+            ])->assertForbidden();
+        }
+
+        $this->assertInventoryWasNotMutated($inventory, $batch, 5, 5);
+
+        // clinic_admin retains full inventory update capability.
+        Sanctum::actingAs($admin);
+        $this->putJson('/api/inventory/'.$inventory->id, [
+            'reorder_level' => 2,
+        ])->assertOk()
+            ->assertJsonPath('data.reorder_level', 2);
+
+        // nurse_vaccinator retains legitimate vaccine usage via PEP dose recording.
+        $nurse = $this->actingAsRole('nurse_vaccinator');
+        $this->recordDose($schedule, $inventory, $batch)->assertOk()
+            ->assertJsonPath('inventory_automatically_deducted', true);
+
+        $this->assertSame($nurse->id, $schedule->fresh()->administered_by);
+        $this->assertInventoryWasDeducted($schedule, $inventory, $batch, 4, 4);
+    }
+
     public function test_dose_inventory_options_list_eligible_products_with_matching_product_and_batch_ids(): void
     {
         $user = $this->actingAsRole('nurse_vaccinator');

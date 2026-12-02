@@ -18,7 +18,7 @@ import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
 import { StatCard } from '../components/ui/StatCard';
 import { getErrorMessage, inventoryAPI } from '../../lib/services/api';
-import { canPerformAction, getStoredUser, normalizeRoleKey } from '../../lib/auth/roleAccess';
+import { canPerformAction, getStoredUser } from '../../lib/auth/roleAccess';
 import { InventoryFormModal } from '../components/Inventory/InventoryFormModal';
 import { StockAdjustmentModal } from '../components/Inventory/StockAdjustmentModal';
 import { InventoryBatchModal } from '../components/Inventory/InventoryBatchModal';
@@ -73,8 +73,6 @@ export function Inventory() {
   const canUpdateInventory = canPerformAction(currentUser?.role, 'inventory.update');
   const canDeleteInventory = canPerformAction(currentUser?.role, 'inventory.delete');
   const canAdjustStock = canPerformAction(currentUser?.role, 'inventory.adjust_stock');
-  const canRecordUsage = canPerformAction(currentUser?.role, 'inventory.record_usage');
-  const isNurseInventoryView = normalizeRoleKey(currentUser?.role) === 'nurse_vaccinator';
   const inventoryColumnCount = 10;
   const [inventory, setInventory] = useState<InventoryItem[]>([]);
   const [productCatalog, setProductCatalog] = useState<InventoryCatalogProduct[]>(INVENTORY_PRODUCT_CATALOG);
@@ -460,7 +458,7 @@ export function Inventory() {
                     const { totalBatches, unexpiredBatches, usableBatches, activeLotNumber } = getBatchDiagnostics(item);
                     const matchedCatalog = findCatalogProduct(item.item_name, item.brand, productCatalog);
                     const displayBrand = item.brand || null;
-                    const hasMoreMenu = canAdjustStock || canRecordUsage || canUpdateInventory || canDeleteInventory;
+                    const hasMoreMenu = canAdjustStock || canUpdateInventory || canDeleteInventory;
                     const isMenuOpen = openMenuId === String(item.id);
                     return (
                       <tr key={item.id} className="transition-colors hover:bg-muted/45">
@@ -568,7 +566,7 @@ export function Inventory() {
                                         <span>Add Batch / Restock</span>
                                       </button>
                                     )}
-                                    {(canAdjustStock || canRecordUsage) && (
+                                    {canAdjustStock && (
                                       <button
                                         type="button"
                                         role="menuitem"
@@ -576,7 +574,7 @@ export function Inventory() {
                                         className="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-sm font-semibold text-foreground transition-colors hover:bg-muted"
                                       >
                                         <SlidersHorizontal className="h-3.5 w-3.5 text-primary" />
-                                        <span>{isNurseInventoryView ? 'Record Usage' : 'Adjust Stock'}</span>
+                                        <span>Adjust Stock</span>
                                       </button>
                                     )}
                                     {canUpdateInventory && (
@@ -683,10 +681,9 @@ export function Inventory() {
         />
       )}
 
-      {showAdjustModal && (canAdjustStock || canRecordUsage) && adjustingItem && (
+      {showAdjustModal && canAdjustStock && adjustingItem && (
         <StockAdjustmentModal
           item={adjustingItem}
-          mode={canRecordUsage && !canAdjustStock ? 'usage' : 'adjust'}
           onClose={handleAdjustModalClose}
         />
       )}
