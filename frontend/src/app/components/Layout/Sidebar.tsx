@@ -41,19 +41,19 @@ function NavItem({ path, icon: Icon, label }: { path: string; icon: LucideIcon; 
     <NavLink
       to={path}
       className={({ isActive }) =>
-        `relative flex items-center gap-3 rounded-2xl px-4 py-2 text-sm font-semibold whitespace-nowrap transition-all ${
+        `group relative flex items-center gap-3 rounded-2xl px-4 py-2 text-sm font-semibold whitespace-nowrap transition-all ${
           isActive
-            ? 'bg-primary-bg text-primary shadow-sm shadow-emerald-900/5'
-            : 'text-muted-foreground hover:bg-slate-50 hover:text-foreground'
+            ? 'bg-sidebar-accent text-white shadow-sm shadow-black/20'
+            : 'text-white/90 hover:bg-white/10 hover:text-white'
         }`
       }
     >
       {({ isActive }) => (
         <>
           {isActive && (
-            <span className="absolute left-1 top-1/2 h-6 w-1 -translate-y-1/2 rounded-full bg-primary" />
+            <span className="absolute left-1 top-1/2 h-6 w-1 -translate-y-1/2 rounded-full bg-primary-light" />
           )}
-          <Icon className={`h-[18px] w-[18px] shrink-0 ${isActive ? 'text-primary' : 'text-slate-400'}`} />
+          <Icon className={`h-[18px] w-[18px] shrink-0 ${isActive ? 'text-white' : 'text-white/80 group-hover:text-white'}`} />
           <span className="truncate">{label}</span>
         </>
       )}
@@ -114,19 +114,19 @@ export function Sidebar() {
 
   return (
     <aside
-      className="fixed left-0 top-0 z-20 flex h-screen w-64 flex-col border-r border-sidebar-border bg-sidebar"
+      className="fixed left-0 top-0 z-20 flex h-screen w-64 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground"
     >
       <div className="border-b border-sidebar-border px-5 pb-3.5 pt-3.5">
         <div className="flex items-center gap-3">
           <div
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl shadow-sm shadow-emerald-900/20"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl shadow-sm shadow-black/25 ring-1 ring-white/15"
             style={{ background: 'linear-gradient(135deg, #078C55 0%, #05603A 100%)' }}
           >
             <AlertCircle className="w-5 h-5 text-white" />
           </div>
           <div>
-            <p className="text-lg font-extrabold leading-tight text-foreground">BITEMAP</p>
-            <p className="text-xs text-muted-foreground leading-tight mt-0.5">Bite Incident Tracking</p>
+            <p className="text-lg font-extrabold leading-tight text-white">BITEMAP</p>
+            <p className="text-xs text-white/75 leading-tight mt-0.5">Bite Incident Tracking</p>
           </div>
         </div>
       </div>
@@ -134,7 +134,7 @@ export function Sidebar() {
       <nav className="flex-1 space-y-2.5 overflow-y-auto px-3 py-2.5">
         {visibleMainNav.length > 0 && (
           <div>
-            <p className="text-xs font-semibold text-slate-400 uppercase tracking-widest px-4 mb-1">
+            <p className="text-xs font-semibold text-white/60 uppercase tracking-widest px-4 mb-1">
               Menu
             </p>
             <ul className="space-y-0.5">
@@ -147,7 +147,7 @@ export function Sidebar() {
 
         {visibleSystemNav.length > 0 && (
           <div>
-            <p className="text-xs font-semibold text-slate-400 uppercase tracking-widest px-4 mb-1">
+            <p className="text-xs font-semibold text-white/60 uppercase tracking-widest px-4 mb-1">
               General
             </p>
             <ul className="space-y-0.5">
@@ -181,23 +181,23 @@ export function Sidebar() {
           type="button"
           onClick={() => setIsUserMenuOpen((value) => !value)}
           aria-expanded={isUserMenuOpen}
-          className="flex w-full items-center gap-3 rounded-2xl px-2 py-2 text-left transition-colors hover:bg-slate-50"
+          className="flex w-full items-center gap-3 rounded-2xl px-2 py-2 text-left transition-colors hover:bg-white/10"
         >
           <div
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl text-sm font-bold text-white"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl text-sm font-bold text-white ring-1 ring-white/15"
             style={{ background: 'linear-gradient(135deg, #078C55 0%, #05603A 100%)' }}
           >
             {userInitial}
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-semibold text-foreground truncate">{displayName}</p>
-            <p className="text-xs text-muted-foreground truncate">{getRoleLabel(currentUser?.role)}</p>
-            <span className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
-              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" />
+            <p className="text-sm font-semibold text-white truncate">{displayName}</p>
+            <p className="text-xs text-white/75 truncate">{getRoleLabel(currentUser?.role)}</p>
+            <span className="mt-1 inline-flex items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-500/20 px-2 py-0.5 text-[11px] font-semibold text-white">
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
               Role Access Active
             </span>
           </div>
-          <ChevronUp className={'w-4 h-4 shrink-0 text-slate-400 transition-transform ' + (isUserMenuOpen ? 'rotate-180' : '')} />
+          <ChevronUp className={'w-4 h-4 shrink-0 text-white/70 transition-transform ' + (isUserMenuOpen ? 'rotate-180' : '')} />
         </button>
       </div>
     </aside>

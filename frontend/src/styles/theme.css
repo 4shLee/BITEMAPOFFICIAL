@@ -79,15 +79,15 @@
   /* Border radius — larger like Donezo */
   --radius: 1rem;
 
-  /* Sidebar — white, clean */
-  --sidebar: #FFFFFF;
-  --sidebar-foreground: #475467;
+  /* Sidebar — deep teal (#012828), white text */
+  --sidebar: #012828;
+  --sidebar-foreground: #FFFFFF;
   --sidebar-primary: #078C55;
   --sidebar-primary-foreground: #FFFFFF;
-  --sidebar-accent: #EAF8F1;
-  --sidebar-accent-foreground: #05603A;
-  --sidebar-border: #E6ECE8;
-  --sidebar-ring: #078C55;
+  --sidebar-accent: rgba(255, 255, 255, 0.14);
+  --sidebar-accent-foreground: #FFFFFF;
+  --sidebar-border: rgba(255, 255, 255, 0.12);
+  --sidebar-ring: #34D399;
 }
 
 .dark {
