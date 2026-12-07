@@ -6,7 +6,7 @@ import {
   CalendarDays,
   Check,
   CheckCircle2,
-  Clock3,
+  Clock,
   Eye,
   History,
   Info,
@@ -14,10 +14,10 @@ import {
   Phone,
   Search,
   ShieldAlert,
-  UserRound,
+  User,
   X,
 } from 'lucide-react';
-import { Header } from '../components/Layout/Header';
+import { ICON_STROKE_WIDTH } from '../components/ui/AppIcon';
 import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
 import { toast } from 'sonner';
@@ -511,7 +511,7 @@ function SystemNotificationsView({
   setSelectedSystemNotification: Dispatch<SetStateAction<SystemNotification | null>>;
 }) {
   return (
-    <div className="flex-1 bg-[#f3f7f5]">
+    <div className="flex-1 bg-background">
       <Header title="System Notifications" breadcrumbs={['System', 'Notifications']} />
 
       <div className="space-y-5 p-6">
@@ -524,13 +524,13 @@ function SystemNotificationsView({
           ].map((card) => {
             const Icon = card.icon;
             return (
-              <div key={card.label} className="rounded-2xl border border-emerald-900/5 bg-white p-5 shadow-[0_14px_35px_rgba(15,23,42,0.06)]">
+              <div key={card.label} className="rounded-2xl border border-border bg-card p-5 shadow-sm shadow-slate-900/5">
                 <div className="flex items-start justify-between gap-4">
                   <div>
-                    <p className="text-sm font-semibold text-slate-600">{card.label}</p>
-                    <p className="mt-2 text-3xl font-bold leading-none text-slate-950 tabular-nums">{card.value}</p>
+                    <p className="text-sm font-semibold text-muted-foreground">{card.label}</p>
+                    <p className="mt-2 text-3xl font-bold leading-none text-foreground tabular-nums">{card.value}</p>
                   </div>
-                  <div className={'flex h-10 w-10 items-center justify-center rounded-2xl border ' + card.color}>
+                  <div className={'flex h-10 w-10 items-center justify-center rounded-xl border ' + card.color}>
                     <Icon className="h-5 w-5" />
                   </div>
                 </div>
@@ -539,36 +539,36 @@ function SystemNotificationsView({
           })}
         </div>
 
-        <div className="rounded-2xl border border-emerald-900/5 bg-white p-4 shadow-[0_14px_35px_rgba(15,23,42,0.06)]">
+        <div className="rounded-2xl border border-border bg-card p-4 shadow-sm shadow-slate-900/5">
           <div className="grid grid-cols-1 gap-3 lg:grid-cols-[1.5fr_1fr_1fr_1fr_auto]">
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <input
                 type="text"
                 value={systemFilters.search}
                 onChange={(event) => setSystemFilters((filters) => ({ ...filters, search: event.target.value }))}
                 placeholder="Search system notifications..."
-                className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-3 text-sm text-slate-800 outline-none transition focus:border-emerald-400 focus:bg-white focus:ring-2 focus:ring-emerald-100"
+                className="h-10 w-full rounded-xl border border-input bg-input-background pl-10 pr-3 text-sm text-foreground outline-none transition focus:border-primary/60 focus:ring-2 focus:ring-ring/20"
               />
             </div>
             <select
               value={systemFilters.severity}
               onChange={(event) => setSystemFilters((filters) => ({ ...filters, severity: event.target.value as SystemFilters['severity'] }))}
-              className="h-10 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-medium text-slate-700 outline-none transition focus:border-emerald-400 focus:bg-white focus:ring-2 focus:ring-emerald-100"
+              className="h-10 rounded-xl border border-input bg-input-background px-3 text-sm font-medium text-foreground outline-none transition focus:border-primary/60 focus:ring-2 focus:ring-ring/20"
             >
               {SYSTEM_SEVERITIES.map((severity) => <option key={severity} value={severity}>{severity === 'All' ? 'All severities' : severity}</option>)}
             </select>
             <select
               value={systemFilters.type}
               onChange={(event) => setSystemFilters((filters) => ({ ...filters, type: event.target.value as SystemFilters['type'] }))}
-              className="h-10 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-medium text-slate-700 outline-none transition focus:border-emerald-400 focus:bg-white focus:ring-2 focus:ring-emerald-100"
+              className="h-10 rounded-xl border border-input bg-input-background px-3 text-sm font-medium text-foreground outline-none transition focus:border-primary/60 focus:ring-2 focus:ring-ring/20"
             >
               {SYSTEM_NOTIFICATION_TYPES.map((type) => <option key={type} value={type}>{type === 'All' ? 'All types' : type}</option>)}
             </select>
             <select
               value={systemFilters.status}
               onChange={(event) => setSystemFilters((filters) => ({ ...filters, status: event.target.value as SystemFilters['status'] }))}
-              className="h-10 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-medium text-slate-700 outline-none transition focus:border-emerald-400 focus:bg-white focus:ring-2 focus:ring-emerald-100"
+              className="h-10 rounded-xl border border-input bg-input-background px-3 text-sm font-medium text-foreground outline-none transition focus:border-primary/60 focus:ring-2 focus:ring-ring/20"
             >
               {SYSTEM_STATUSES.map((status) => <option key={status} value={status}>{status === 'All' ? 'All statuses' : status}</option>)}
             </select>
@@ -581,10 +581,10 @@ function SystemNotificationsView({
           </div>
         </div>
 
-        <div className="overflow-hidden rounded-2xl border border-emerald-900/5 bg-white shadow-[0_14px_35px_rgba(15,23,42,0.06)]">
-          <div className="border-b border-slate-100 px-5 py-4">
-            <h2 className="text-base font-bold text-slate-950">Platform Alert Log</h2>
-            <p className="mt-0.5 text-sm text-slate-500">Technical alerts, security notices, access-control events, and platform warnings.</p>
+        <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm shadow-slate-900/5">
+          <div className="border-b border-border px-5 py-4">
+            <h2 className="text-base font-bold text-foreground">Platform Alert Log</h2>
+            <p className="mt-0.5 text-sm text-muted-foreground">Technical alerts, security notices, access-control events, and platform warnings.</p>
           </div>
 
           {loading ? (
@@ -684,7 +684,7 @@ function SystemNotificationsView({
                     <div key={notification.id} className={'p-5 ' + (notification.status === 'unread' ? 'bg-emerald-50/25' : '')}>
                       <div className="flex items-start gap-3">
                         <div className={'flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl ' + meta.iconWrap}>
-                          <Icon className="h-5 w-5" />
+                          <Icon size={22} strokeWidth={ICON_STROKE_WIDTH} />
                         </div>
                         <div className="min-w-0 flex-1">
                           <div className="mb-2 flex flex-wrap items-center gap-2">
@@ -1081,7 +1081,7 @@ export function Notifications() {
   }
 
   const dashboardCards = [
-    { label: 'Pending SMS', value: pendingCount, icon: Clock3, tone: 'border-amber-100 bg-amber-50 text-amber-700' },
+    { label: 'Pending SMS', value: pendingCount, icon: Clock, tone: 'border-amber-100 bg-amber-50 text-amber-700' },
     { label: 'Patients Due Today', value: dueTodayCount, icon: CalendarDays, tone: 'border-blue-100 bg-blue-50 text-blue-700' },
     { label: 'Overdue Patients', value: overduePatientCount, icon: AlertTriangle, tone: 'border-red-100 bg-red-50 text-red-700' },
     smsService.enabled
@@ -1117,7 +1117,7 @@ export function Notifications() {
                       <p className="mt-2 text-3xl font-extrabold tabular-nums text-foreground">{loading ? '—' : card.value}</p>
                     </div>
                     <div className={'flex h-11 w-11 items-center justify-center rounded-2xl border ' + card.tone}>
-                      <Icon className="h-5 w-5" />
+                      <Icon size={22} strokeWidth={ICON_STROKE_WIDTH} />
                     </div>
                   </div>
                   {card.description && <p className="mt-2 text-sm leading-5 text-muted-foreground">{card.description}</p>}
@@ -1129,7 +1129,7 @@ export function Notifications() {
 
         <div className="flex flex-col gap-6">
           <section aria-labelledby="notification-history-heading" className="order-2 space-y-4">
-            <div className="overflow-hidden rounded-3xl border border-border/80 bg-card shadow-sm shadow-slate-900/5">
+            <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm shadow-slate-900/5">
               <div className="flex flex-col gap-3 border-b border-border px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
                 <div className="flex min-w-0 items-center gap-3">
                   <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-primary/15 bg-primary-bg text-primary">
@@ -1262,7 +1262,7 @@ export function Notifications() {
           </section>
 
           <section aria-labelledby="upcoming-reminders-heading" className="order-1 space-y-4">
-            <div className="overflow-hidden rounded-3xl border border-border/80 bg-card shadow-sm shadow-slate-900/5">
+            <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm shadow-slate-900/5">
               <div className="flex flex-col gap-3 border-b border-border border-l-4 border-l-primary px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex min-w-0 items-center gap-3">
                   <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-primary/15 bg-primary-bg text-primary">
@@ -1298,7 +1298,7 @@ export function Notifications() {
                         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                           <div className="flex min-w-0 items-start gap-2 sm:gap-2.5">
                             <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary-bg text-primary sm:h-8 sm:w-8">
-                              <UserRound className="h-4 w-4" />
+                              <User size={16} strokeWidth={ICON_STROKE_WIDTH} />
                             </div>
                             <div className="min-w-0">
                               <h3 className="break-words text-sm font-bold leading-5 text-foreground sm:text-sm">{group.patient}</h3>

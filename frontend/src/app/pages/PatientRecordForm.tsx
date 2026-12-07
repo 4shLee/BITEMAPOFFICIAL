@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
-import { ArrowLeft, ChevronDown, MessageSquare, UserRound } from 'lucide-react';
+import { ArrowLeft, ChevronDown, MessageSquare, User } from 'lucide-react';
+import { ICON_STROKE_WIDTH } from '../components/ui/AppIcon';
 import { toast } from 'sonner';
 import { Header } from '../components/Layout/Header';
 import { Input } from '../components/ui/Input';
@@ -513,7 +514,7 @@ export function PatientRecordForm() {
             <div className="rounded-2xl border border-border bg-card p-4 shadow-sm">
               <div className="mb-3 flex items-center gap-2">
                 <div className="rounded-xl bg-emerald-50 p-2 text-primary">
-                  <UserRound className="h-4 w-4" />
+                  <User size={18} strokeWidth={ICON_STROKE_WIDTH} />
                 </div>
                 <div>
                   <h3 className="text-base font-bold text-foreground">Patient Summary</h3>

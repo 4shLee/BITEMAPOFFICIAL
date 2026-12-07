@@ -8,7 +8,7 @@ import {
   CalendarDays,
   CheckCircle2,
   ChevronDown,
-  Clock3,
+  Clock,
   HeartPulse,
   Info,
   LocateFixed,
@@ -19,7 +19,7 @@ import {
   Phone,
   RefreshCw,
   ShieldCheck,
-  Sparkles,
+
   Users,
 } from 'lucide-react';
 import { publicAPI } from '../../lib/services/api';
@@ -258,7 +258,7 @@ export function PublicPortal() {
           <div className="relative z-10 mx-auto flex min-h-[540px] max-w-7xl items-center justify-center px-4 pb-24 pt-16 text-center sm:px-6 lg:px-8">
             <div className="mx-auto w-full max-w-4xl text-white [text-shadow:0_2px_16px_rgba(4,47,46,0.3)]">
               <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-emerald-100/35 bg-teal-950/20 px-3 py-1.5 text-xs font-bold text-emerald-50 shadow-sm">
-                <Sparkles className="h-3.5 w-3.5" /> Public health insights for Digos City
+                <Activity className="h-3.5 w-3.5" strokeWidth={1.75} /> Public health insights for Digos City
               </div>
               <h1 className="mx-auto max-w-[860px] text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl lg:text-[58px]">Track Animal Bite Trends. Find Help Faster.</h1>
               <p className="mx-auto mt-5 max-w-3xl text-base font-medium leading-relaxed text-teal-50/95 sm:text-lg">Explore aggregated animal bite statistics, barangay-level trends, vaccination information, and nearby Animal Bite Centers.</p>
@@ -352,7 +352,7 @@ export function PublicPortal() {
         </section>
 
         <section className="border-y border-teal-100 bg-teal-50/70 py-14" aria-labelledby="clinic-preview-heading">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8"><div className="flex flex-col gap-6 rounded-[28px] border border-teal-200/70 bg-white p-6 shadow-lg shadow-teal-950/5 lg:flex-row lg:items-center lg:justify-between lg:p-8"><div className="flex max-w-3xl items-start gap-4"><div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-teal-700 text-white"><Building2 className="h-6 w-6" /></div><div><h2 id="clinic-preview-heading" className="text-2xl font-extrabold text-slate-900">Clinic Contact and Directory</h2><p className="mt-2 text-sm leading-relaxed text-slate-600">Review available clinic names, general locations, operating hours, and contact information in the public directory. Details are shown only when supplied for public use.</p><div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs font-bold text-teal-800"><span className="flex items-center gap-1.5"><MapPin className="h-4 w-4" /> General location</span><span className="flex items-center gap-1.5"><Clock3 className="h-4 w-4" /> Operating hours</span><span className="flex items-center gap-1.5"><Phone className="h-4 w-4" /> Public contact details</span></div></div></div><Link to="/public/clinics" className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-teal-700 px-6 text-sm font-extrabold text-white hover:bg-teal-800">Open Clinic Directory<ArrowRight className="h-4 w-4" /></Link></div></div>
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8"><div className="flex flex-col gap-6 rounded-[28px] border border-teal-200/70 bg-white p-6 shadow-lg shadow-teal-950/5 lg:flex-row lg:items-center lg:justify-between lg:p-8"><div className="flex max-w-3xl items-start gap-4"><div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-teal-700 text-white"><Building2 className="h-6 w-6" /></div><div><h2 id="clinic-preview-heading" className="text-2xl font-extrabold text-slate-900">Clinic Contact and Directory</h2><p className="mt-2 text-sm leading-relaxed text-slate-600">Review available clinic names, general locations, operating hours, and contact information in the public directory. Details are shown only when supplied for public use.</p><div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs font-bold text-teal-800"><span className="flex items-center gap-1.5"><MapPin className="h-4 w-4" /> General location</span><span className="flex items-center gap-1.5"><Clock className="h-4 w-4" strokeWidth={1.75} /> Operating hours</span><span className="flex items-center gap-1.5"><Phone className="h-4 w-4" /> Public contact details</span></div></div></div><Link to="/public/clinics" className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-teal-700 px-6 text-sm font-extrabold text-white hover:bg-teal-800">Open Clinic Directory<ArrowRight className="h-4 w-4" /></Link></div></div>
         </section>
       </main>
 

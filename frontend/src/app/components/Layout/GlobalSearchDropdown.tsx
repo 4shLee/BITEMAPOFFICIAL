@@ -1,18 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useNavigate } from 'react-router';
-import {
-  Search,
-  X,
-  Loader2,
-  User,
-  AlertCircle,
-  Syringe,
-  Package,
-  Shield,
-  Compass,
-  ArrowRight,
-  CornerDownLeft,
-} from 'lucide-react';
+import { AppIcon, ICON_STROKE_WIDTH } from '../ui/AppIcon';
 import {
   searchAPI,
   patientsAPI,
@@ -270,7 +258,7 @@ export function GlobalSearchDropdown() {
           title: 'Dashboard Overview',
           subtitle: 'Go to main clinic operational overview and stats',
           url: '/dashboard',
-          icon: <Compass className="w-4 h-4 text-emerald-600" />,
+          icon: <AppIcon name="compass" size={16} className="text-primary" />,
         },
         {
           id: 'def-pat',
@@ -278,7 +266,7 @@ export function GlobalSearchDropdown() {
           title: 'Patient Registry',
           subtitle: 'Browse and search all patient records',
           url: '/patients',
-          icon: <User className="w-4 h-4 text-blue-600" />,
+          icon: <AppIcon name="user" size={16} className="text-accent" />,
         },
         {
           id: 'def-inc-new',
@@ -286,7 +274,7 @@ export function GlobalSearchDropdown() {
           title: 'Log New Incident Report',
           subtitle: 'Create a new animal bite incident entry',
           url: '/incidents/new',
-          icon: <AlertCircle className="w-4 h-4 text-amber-600" />,
+          icon: <AppIcon name="incidents" size={16} className="text-warning" />,
         },
         {
           id: 'def-pep',
@@ -294,7 +282,7 @@ export function GlobalSearchDropdown() {
           title: 'PEP Schedule Management',
           subtitle: 'View vaccination appointments and pending doses',
           url: '/pep-schedule',
-          icon: <Syringe className="w-4 h-4 text-teal-600" />,
+          icon: <AppIcon name="pepSchedule" size={16} className="text-primary" />,
         },
         {
           id: 'def-inv',
@@ -302,7 +290,7 @@ export function GlobalSearchDropdown() {
           title: 'Vaccine & Supply Inventory',
           subtitle: 'Monitor stock levels, batches, and reorders',
           url: '/inventory',
-          icon: <Package className="w-4 h-4 text-indigo-600" />,
+          icon: <AppIcon name="inventory" size={16} className="text-primary" />,
         },
         {
           id: 'def-gis',
@@ -310,7 +298,7 @@ export function GlobalSearchDropdown() {
           title: 'GIS Heatmap & Map',
           subtitle: 'View high-risk barangays and spatial bite map',
           url: '/gis-map',
-          icon: <Compass className="w-4 h-4 text-rose-600" />,
+          icon: <AppIcon name="gisMap" size={16} className="text-destructive" />,
         },
       ];
       return defaultNav;
@@ -324,7 +312,7 @@ export function GlobalSearchDropdown() {
         title: p.title,
         subtitle: p.subtitle,
         url: p.url,
-        icon: <User className="w-4 h-4 text-blue-600" />,
+        icon: <AppIcon name="user" size={16} className="text-accent" />,
       });
     });
 
@@ -336,7 +324,7 @@ export function GlobalSearchDropdown() {
         title: inc.title,
         subtitle: inc.subtitle,
         url: inc.url,
-        icon: <AlertCircle className="w-4 h-4 text-amber-600" />,
+        icon: <AppIcon name="incidents" size={16} className="text-warning" />,
       });
     });
 
@@ -348,7 +336,7 @@ export function GlobalSearchDropdown() {
         title: sched.title,
         subtitle: sched.subtitle,
         url: sched.url,
-        icon: <Syringe className="w-4 h-4 text-teal-600" />,
+        icon: <AppIcon name="pepSchedule" size={16} className="text-primary" />,
       });
     });
 
@@ -360,7 +348,7 @@ export function GlobalSearchDropdown() {
         title: inv.title,
         subtitle: inv.subtitle,
         url: inv.url,
-        icon: <Package className="w-4 h-4 text-indigo-600" />,
+        icon: <AppIcon name="inventory" size={16} className="text-primary" />,
       });
     });
 
@@ -373,7 +361,7 @@ export function GlobalSearchDropdown() {
           title: u.title,
           subtitle: u.subtitle,
           url: u.url,
-          icon: <Shield className="w-4 h-4 text-purple-600" />,
+          icon: <AppIcon name="shield" size={16} className="text-primary" />,
         });
       });
     }
@@ -386,7 +374,7 @@ export function GlobalSearchDropdown() {
         title: nav.title,
         subtitle: nav.subtitle,
         url: nav.url,
-        icon: <Compass className="w-4 h-4 text-emerald-600" />,
+        icon: <AppIcon name="compass" size={16} className="text-primary" />,
       });
     });
 
@@ -450,7 +438,7 @@ export function GlobalSearchDropdown() {
     <div ref={containerRef} className="relative w-full max-w-xl lg:max-w-2xl">
       {/* Search Input Box (type="text" to prevent duplicate browser native 'x' button) */}
       <div className="relative flex items-center">
-        <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground transition-colors" />
+        <AppIcon name="search" preset="input" className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground transition-colors" />
         <input
           ref={inputRef}
           type="text"
@@ -467,7 +455,7 @@ export function GlobalSearchDropdown() {
 
         <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1.5">
           {isLoading && (
-            <Loader2 className="h-4 w-4 animate-spin text-primary shrink-0" />
+            <AppIcon name="loader" size={16} className="animate-spin text-primary" />
           )}
 
           {query && (
@@ -480,7 +468,7 @@ export function GlobalSearchDropdown() {
               className="rounded-full p-1 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
               aria-label="Clear search"
             >
-              <X className="h-3.5 w-3.5" />
+              <AppIcon name="close" size={14} />
             </button>
           )}
 
@@ -499,7 +487,7 @@ export function GlobalSearchDropdown() {
           >
             {isLoading && !hasResults && (
               <div className="py-10 text-center">
-                <Loader2 className="h-5 w-5 animate-spin text-primary mx-auto mb-2" />
+                <AppIcon name="loader" size={20} className="animate-spin text-primary mx-auto mb-2" />
                 <p className="text-sm text-muted-foreground">Searching database...</p>
               </div>
             )}
@@ -507,7 +495,7 @@ export function GlobalSearchDropdown() {
             {!isLoading && debouncedQuery && !hasResults && (
               <div className="py-10 text-center px-4">
                 <div className="mx-auto flex h-9 w-9 items-center justify-center rounded-full bg-muted text-muted-foreground mb-2">
-                  <Search className="h-4 w-4" />
+                  <AppIcon name="search" size={16} />
                 </div>
                 <p className="text-sm font-semibold text-foreground">No matches found</p>
                 <p className="text-xs text-muted-foreground mt-1 max-w-sm mx-auto">
@@ -562,10 +550,10 @@ export function GlobalSearchDropdown() {
                           {isSelected ? (
                             <div className="flex items-center gap-1 text-primary text-xs font-semibold shrink-0">
                               <span className="hidden sm:inline">Go</span>
-                              <CornerDownLeft className="h-3.5 w-3.5" />
+                              <AppIcon name="enter" size={14} strokeWidth={ICON_STROKE_WIDTH} />
                             </div>
                           ) : (
-                            <ArrowRight className="h-3.5 w-3.5 text-muted-foreground/40 shrink-0" />
+                            <AppIcon name="forward" size={14} className="text-muted-foreground/40" />
                           )}
                         </button>
                       );

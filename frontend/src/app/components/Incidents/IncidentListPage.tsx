@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
-import { Search, Filter, Plus, Edit, Trash2, Eye, ClipboardCheck, Stethoscope, RefreshCw, X, AlertCircle } from 'lucide-react';
+import { Search, Filter, Plus, Pencil, Trash2, Eye, ClipboardCheck, Stethoscope, RefreshCw, X, AlertCircle } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router';
 import { toast } from 'sonner';
 import { Header } from '../Layout/Header';
+import { ICON_STROKE_WIDTH } from '../ui/AppIcon';
 import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
@@ -171,8 +172,8 @@ export function IncidentListPage() {
     <div className="flex-1">
       <Header title="Incident Management" breadcrumbs={['Incidents', 'All Incidents']} />
 
-      <div className="p-8">
-        <div className="bg-card border border-border rounded-lg overflow-hidden">
+      <div className="p-6 lg:p-8">
+        <div className="bg-card border border-border rounded-2xl overflow-hidden shadow-sm shadow-slate-900/5">
           <div className="px-6 py-4 border-b border-border">
             <div className="flex flex-wrap items-center gap-4">
               <div className="relative min-w-[240px] flex-1">
@@ -182,10 +183,10 @@ export function IncidentListPage() {
                   placeholder="Search incidents by patient, barangay..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 bg-input-background border border-input rounded-lg text-sm"
+                  className="h-10 w-full pl-10 pr-4 bg-input-background border border-input rounded-xl text-sm text-foreground focus:border-primary/60 focus:outline-none focus:ring-2 focus:ring-ring/20 transition-all"
                 />
               </div>
-              <div className="flex min-w-[160px] items-center gap-2 rounded-lg border border-input bg-input-background px-3">
+              <div className="flex min-w-[160px] items-center gap-2 rounded-xl border border-input bg-input-background px-3">
                 <Filter className="h-4 w-4" />
                 <select
                   aria-label="Filter incidents by status"
@@ -209,7 +210,7 @@ export function IncidentListPage() {
                   setBarangayId(event.target.value);
                   setCurrentPage(1);
                 }}
-                className="h-10 min-w-[160px] rounded-lg border border-input bg-input-background px-3 text-sm text-foreground outline-none"
+                className="h-10 min-w-[160px] rounded-xl border border-input bg-input-background px-3 text-sm text-foreground outline-none focus:border-primary/60 focus:ring-2 focus:ring-ring/20 transition-all"
               >
                 <option value="">All barangays</option>
                 {barangays.map((barangay) => (
@@ -330,7 +331,7 @@ export function IncidentListPage() {
                             title="View incident"
                             aria-label="View incident"
                           >
-                            <Eye className="w-5 h-5" />
+                            <Eye size={16} strokeWidth={ICON_STROKE_WIDTH} />
                           </button>
                           {isDoctor && (
                             <>
@@ -339,7 +340,7 @@ export function IncidentListPage() {
                                 className="inline-flex h-9 items-center justify-center gap-1.5 rounded-md border border-primary/20 bg-primary/10 px-3 text-sm font-semibold leading-none text-primary shadow-sm transition-colors hover:border-primary/40 hover:bg-primary/15"
                                 title="Review Incident"
                               >
-                                <Stethoscope className="w-4 h-4" />
+                                <Stethoscope size={16} strokeWidth={ICON_STROKE_WIDTH} />
                                 Review
                               </button>
                               <button
@@ -347,7 +348,7 @@ export function IncidentListPage() {
                                 className="inline-flex h-9 items-center justify-center gap-1.5 rounded-md border border-accent/20 bg-accent-bg px-3 text-sm font-semibold leading-none text-accent shadow-sm transition-colors hover:border-accent/40"
                                 title="PEP Recommendation"
                               >
-                                <ClipboardCheck className="w-4 h-4" />
+                                <ClipboardCheck size={16} strokeWidth={ICON_STROKE_WIDTH} />
                                 PEP
                               </button>
                             </>
@@ -359,7 +360,7 @@ export function IncidentListPage() {
                               title="Edit incident"
                               aria-label="Edit incident"
                             >
-                              <Edit className="w-5 h-5" />
+                              <Pencil size={16} strokeWidth={ICON_STROKE_WIDTH} />
                             </button>
                           )}
                           {canDeleteIncident && (
@@ -369,7 +370,7 @@ export function IncidentListPage() {
                               title="Delete"
                               aria-label="Delete incident"
                             >
-                              <Trash2 className="w-5 h-5" />
+                              <Trash2 size={16} strokeWidth={ICON_STROKE_WIDTH} />
                             </button>
                           )}
                         </div>

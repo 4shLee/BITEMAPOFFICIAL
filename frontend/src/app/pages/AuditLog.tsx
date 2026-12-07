@@ -228,8 +228,8 @@ export function AuditLog() {
     <div className="flex-1">
       <Header title="Audit Log / System Activity" breadcrumbs={['Admin', 'Audit Log']} />
 
-      <div className="p-8 space-y-6">
-        <div className="bg-card border border-border rounded-lg p-6">
+      <div className="p-6 lg:p-8 space-y-6">
+        <div className="bg-card border border-border rounded-2xl p-6 shadow-sm shadow-slate-900/5">
           <div className="space-y-4">
             <div>
               <label className="mb-1.5 block text-sm font-semibold text-foreground">Search Activity Logs</label>
@@ -240,7 +240,7 @@ export function AuditLog() {
                   placeholder="Search by user, action, module, description, or record ID..."
                   value={searchInput}
                   onChange={(e) => setSearchInput(e.target.value)}
-                  className="h-10 w-full rounded-lg border border-input bg-input-background pl-10 pr-4 text-sm outline-none transition-colors focus:border-primary/40 focus:ring-2 focus:ring-primary-bg"
+                  className="h-10 w-full rounded-xl border border-input bg-input-background pl-10 pr-4 text-sm outline-none transition-colors focus:border-primary/60 focus:ring-2 focus:ring-ring/20"
                 />
               </div>
             </div>
@@ -286,10 +286,10 @@ export function AuditLog() {
           </div>
         </div>
 
-        <div className="bg-card border border-border rounded-lg overflow-hidden">
+        <div className="bg-card border border-border rounded-2xl overflow-hidden shadow-sm shadow-slate-900/5">
           <div className="px-6 py-4 border-b border-border flex items-center justify-between">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-base font-medium text-foreground">System Activity Log</h2>
+              <h2 className="text-base font-bold text-foreground">System Activity Log</h2>
               <Badge variant="neutral" size="sm">{totalEntries} result{totalEntries !== 1 ? 's' : ''}</Badge>
             </div>
             <Badge variant="neutral" size="sm">Live database data</Badge>

@@ -5,7 +5,6 @@ import {
   AlertTriangle,
   ArrowLeft,
   BarChart3,
-  Calendar,
   CalendarDays,
   CheckCircle2,
   HeartPulse,
@@ -15,7 +14,6 @@ import {
   PawPrint,
   RefreshCw,
   ShieldCheck,
-  Sparkles,
   TrendingUp,
   Users,
 } from 'lucide-react';
@@ -304,7 +302,7 @@ export function PublicStatistics() {
                   </div>
                 </div>
                 <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-teal-50 text-teal-700">
-                  <Calendar className="h-6 w-6" />
+                  <CalendarDays className="h-6 w-6" strokeWidth={1.75} />
                 </div>
               </div>
             </div>
@@ -500,7 +498,7 @@ export function PublicStatistics() {
 
           <div className="mt-8 rounded-3xl border border-teal-100 bg-gradient-to-br from-white via-teal-50/30 to-emerald-50/20 p-6 shadow-sm sm:p-8">
             <div className="mb-6 flex items-center gap-2">
-              <Sparkles className="h-5 w-5 text-teal-700" />
+              <BarChart3 className="h-5 w-5 text-teal-700" strokeWidth={1.75} />
               <h2 className="text-base font-extrabold text-slate-900 sm:text-lg">Key Epidemiological Insights</h2>
             </div>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">

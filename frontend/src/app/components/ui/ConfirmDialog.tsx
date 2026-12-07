@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { AlertTriangle, Trash2, Info, X } from 'lucide-react';
+import { AppIcon } from './AppIcon';
 import { Button } from './Button';
 
 export interface ConfirmDialogProps {
@@ -52,9 +52,9 @@ export function ConfirmDialog({
   };
 
   const renderIcon = () => {
-    if (icon === 'trash') return <Trash2 className="h-6 w-6" />;
-    if (icon === 'warning') return <AlertTriangle className="h-6 w-6" />;
-    return <Info className="h-6 w-6" />;
+    if (icon === 'trash') return <AppIcon name="delete" preset="dashboard" />;
+    if (icon === 'warning') return <AppIcon name="warning" preset="dashboard" />;
+    return <AppIcon name="info" preset="dashboard" />;
   };
 
   return (
@@ -65,12 +65,12 @@ export function ConfirmDialog({
       className="fixed inset-0 z-50 flex items-center justify-center p-4"
     >
       <div
-        className="fixed inset-0 bg-black/50 transition-opacity animate-in fade-in"
+        className="fixed inset-0 bg-slate-950/45 backdrop-blur-[2px] transition-opacity animate-in fade-in"
         onClick={() => {
           if (!isLoading) onClose();
         }}
       />
-      <div className="relative w-full max-w-md overflow-hidden rounded-2xl border border-border bg-card p-6 shadow-2xl transition-all animate-in zoom-in-95 sm:p-7">
+      <div className="relative w-full max-w-md overflow-hidden rounded-2xl border border-border bg-card p-6 shadow-xl transition-all animate-in zoom-in-95 sm:p-7">
         <button
           type="button"
           aria-label="Close dialog"
@@ -80,7 +80,7 @@ export function ConfirmDialog({
           disabled={isLoading}
           className="absolute right-4 top-4 rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-50"
         >
-          <X className="h-4 w-4" />
+          <AppIcon name="close" size={16} />
         </button>
 
         <div className="flex items-start gap-4">

@@ -18,7 +18,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
         <select
           ref={ref}
           aria-invalid={error ? true : undefined}
-          className={`w-full px-3 py-2 bg-input-background border rounded-lg text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring transition-shadow ${
+          className={`h-10 w-full rounded-xl border bg-input-background px-3.5 text-sm text-foreground shadow-xs focus:border-primary/60 focus:outline-none focus:ring-2 focus:ring-ring/20 transition-all ${
             error ? 'border-destructive' : 'border-input'
           } ${className}`}
           {...props}

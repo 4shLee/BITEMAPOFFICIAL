@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
-import { ArrowLeft, CalendarDays, Edit, Mail, MapPin, Phone, ShieldCheck, Syringe, UserRound } from 'lucide-react';
+import { ArrowLeft, CalendarDays, Mail, MapPin, Pencil, Phone, ShieldCheck, Syringe, User } from 'lucide-react';
+import { ICON_STROKE_WIDTH } from '../components/ui/AppIcon';
 import { toast } from 'sonner';
 import { Header } from '../components/Layout/Header';
 import { Badge } from '../components/ui/Badge';
@@ -185,7 +186,7 @@ export function PatientDetail() {
                 </div>
                 {canUpdatePatient && (
                   <Button type="button" size="sm" className="shrink-0" onClick={() => navigate('/patients/' + patient.id + '/edit')}>
-                    <Edit className="h-4 w-4" />
+                    <Pencil size={18} strokeWidth={ICON_STROKE_WIDTH} />
                     Edit Patient
                   </Button>
                 )}
@@ -197,14 +198,14 @@ export function PatientDetail() {
                 <div className="rounded-2xl border border-border bg-white p-4 shadow-sm">
                   <div className="mb-3 flex items-center gap-2">
                     <div className="rounded-xl bg-emerald-50 p-2 text-primary">
-                      <UserRound className="h-4 w-4" />
+                      <User size={18} strokeWidth={ICON_STROKE_WIDTH} />
                     </div>
                     <h3 className="text-base font-extrabold text-foreground">Patient Profile Summary</h3>
                   </div>
                   <div className="grid gap-4 lg:grid-cols-3">
                     <section className="rounded-xl bg-[#f8faf9] p-3">
                       <div className="mb-3 flex items-center gap-2">
-                        <UserRound className="h-4 w-4 text-primary" />
+                        <User size={16} strokeWidth={ICON_STROKE_WIDTH} className="text-primary" />
                         <h4 className="text-sm font-bold text-foreground">Demographics</h4>
                       </div>
                       <div className="grid gap-3">

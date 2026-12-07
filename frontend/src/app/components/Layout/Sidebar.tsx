@@ -1,19 +1,20 @@
 import {
-  LayoutDashboard,
   AlertCircle,
-  Users,
-  Package,
-  Map,
+  Bell,
+  ChevronUp,
+  ClipboardList,
   FileText,
-  UserCog,
+  LayoutDashboard,
+  LogOut,
+  Map,
+  Package,
   Settings,
   Syringe,
-  Bell,
-  LogOut,
-  ClipboardList,
-  ChevronUp,
+  UserCog,
+  Users,
   type LucideIcon,
 } from 'lucide-react';
+import { AppIcon, ICON_STROKE_WIDTH } from '../ui/AppIcon';
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, useNavigate } from 'react-router';
 import { toast } from 'sonner';
@@ -41,19 +42,25 @@ function NavItem({ path, icon: Icon, label }: { path: string; icon: LucideIcon; 
     <NavLink
       to={path}
       className={({ isActive }) =>
-        `group relative flex items-center gap-3 rounded-2xl px-4 py-2 text-sm font-semibold whitespace-nowrap transition-all ${
+        `group relative flex items-center gap-3 rounded-xl px-4 py-2 text-sm font-semibold whitespace-nowrap transition-all duration-150 ${
           isActive
-            ? 'bg-sidebar-accent text-white shadow-sm shadow-black/20'
-            : 'text-white/90 hover:bg-white/10 hover:text-white'
+            ? 'bg-sidebar-accent text-white shadow-sm shadow-black/15'
+            : 'text-white/90 hover:bg-sidebar-hover hover:text-white'
         }`
       }
     >
       {({ isActive }) => (
         <>
           {isActive && (
-            <span className="absolute left-1 top-1/2 h-6 w-1 -translate-y-1/2 rounded-full bg-primary-light" />
+            <span className="absolute left-1.5 top-1/2 h-5 w-1 -translate-y-1/2 rounded-full bg-sidebar-mint" />
           )}
-          <Icon className={`h-[18px] w-[18px] shrink-0 ${isActive ? 'text-white' : 'text-white/80 group-hover:text-white'}`} />
+          <Icon
+            size={20}
+            strokeWidth={ICON_STROKE_WIDTH}
+            className={`h-5 w-5 shrink-0 transition-colors duration-150 ${
+              isActive ? 'text-sidebar-mint' : 'text-sidebar-muted group-hover:text-sidebar-mint'
+            }`}
+          />
           <span className="truncate">{label}</span>
         </>
       )}
@@ -116,28 +123,25 @@ export function Sidebar() {
     <aside
       className="fixed left-0 top-0 z-20 flex h-screen w-64 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground"
     >
-      <div className="border-b border-sidebar-border px-5 pb-3.5 pt-3.5">
+      <div className="border-b border-sidebar-border px-5 py-4">
         <div className="flex items-center gap-3">
-          <div
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl shadow-sm shadow-black/25 ring-1 ring-white/15"
-            style={{ background: 'linear-gradient(135deg, #078C55 0%, #05603A 100%)' }}
-          >
-            <AlertCircle className="w-5 h-5 text-white" />
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-sidebar-mint/25 bg-sidebar-primary shadow-sm shadow-black/20">
+            <AppIcon name="incidents" preset="sidebar" className="text-sidebar-mint" />
           </div>
-          <div>
-            <p className="text-lg font-extrabold leading-tight text-white">BITEMAP</p>
-            <p className="text-xs text-white/75 leading-tight mt-0.5">Bite Incident Tracking</p>
+          <div className="min-w-0">
+            <p className="text-lg font-extrabold leading-tight tracking-tight text-white">BITEMAP</p>
+            <p className="mt-0.5 text-xs font-medium leading-tight text-sidebar-muted">Bite Incident Tracking</p>
           </div>
         </div>
       </div>
 
-      <nav className="flex-1 space-y-2.5 overflow-y-auto px-3 py-2.5">
+      <nav className="flex-1 space-y-5 overflow-y-auto px-3.5 py-4">
         {visibleMainNav.length > 0 && (
           <div>
-            <p className="text-xs font-semibold text-white/60 uppercase tracking-widest px-4 mb-1">
+            <p className="mb-2 px-3.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-sidebar-muted/85">
               Menu
             </p>
-            <ul className="space-y-0.5">
+            <ul className="space-y-1">
               {visibleMainNav.map(item => (
                 <li key={item.path}><NavItem {...item} /></li>
               ))}
@@ -147,10 +151,10 @@ export function Sidebar() {
 
         {visibleSystemNav.length > 0 && (
           <div>
-            <p className="text-xs font-semibold text-white/60 uppercase tracking-widest px-4 mb-1">
+            <p className="mb-2 px-3.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-sidebar-muted/85">
               General
             </p>
-            <ul className="space-y-0.5">
+            <ul className="space-y-1">
               {visibleSystemNav.map(item => (
                 <li key={item.path}><NavItem {...item} /></li>
               ))}
@@ -159,19 +163,19 @@ export function Sidebar() {
         )}
       </nav>
 
-      <div ref={userMenuRef} className="relative border-t border-sidebar-border px-3 pb-3 pt-2.5">
+      <div ref={userMenuRef} className="relative border-t border-sidebar-border px-3.5 pb-3.5 pt-3">
         {isUserMenuOpen && (
-          <div className="absolute bottom-[76px] left-3 right-3 z-30 rounded-2xl border border-border bg-white p-2 shadow-xl shadow-slate-900/15">
-            <div className="px-3 py-2 border-b border-border">
-              <p className="text-sm font-semibold text-foreground truncate">{displayName}</p>
-              <p className="text-xs text-muted-foreground truncate">{getRoleLabel(currentUser?.role)}</p>
+          <div className="absolute bottom-[80px] left-3.5 right-3.5 z-30 rounded-2xl border border-border bg-card p-2 shadow-xl shadow-slate-900/15">
+            <div className="border-b border-border px-3 py-2">
+              <p className="truncate text-sm font-semibold text-foreground">{displayName}</p>
+              <p className="truncate text-xs text-muted-foreground">{getRoleLabel(currentUser?.role)}</p>
             </div>
             <button
               type="button"
               onClick={handleLogout}
-              className="mt-1 w-full flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold text-destructive hover:bg-destructive-bg transition-colors"
+              className="mt-1 flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold text-destructive transition-colors hover:bg-destructive-bg"
             >
-              <LogOut className="w-4 h-4 shrink-0" />
+              <AppIcon name="logout" preset="button" />
               <span>Logout</span>
             </button>
           </div>
@@ -181,23 +185,20 @@ export function Sidebar() {
           type="button"
           onClick={() => setIsUserMenuOpen((value) => !value)}
           aria-expanded={isUserMenuOpen}
-          className="flex w-full items-center gap-3 rounded-2xl px-2 py-2 text-left transition-colors hover:bg-white/10"
+          className="flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left transition-colors duration-150 hover:bg-sidebar-hover"
         >
-          <div
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl text-sm font-bold text-white ring-1 ring-white/15"
-            style={{ background: 'linear-gradient(135deg, #078C55 0%, #05603A 100%)' }}
-          >
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-sidebar-mint/25 bg-sidebar-primary text-sm font-bold text-white shadow-sm shadow-black/20">
             {userInitial}
           </div>
-          <div className="flex-1 min-w-0">
-            <p className="text-sm font-semibold text-white truncate">{displayName}</p>
-            <p className="text-xs text-white/75 truncate">{getRoleLabel(currentUser?.role)}</p>
-            <span className="mt-1 inline-flex items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-500/20 px-2 py-0.5 text-[11px] font-semibold text-white">
-              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-semibold text-white">{displayName}</p>
+            <p className="truncate text-xs text-sidebar-muted">{getRoleLabel(currentUser?.role)}</p>
+            <span className="mt-1.5 inline-flex items-center gap-1.5 rounded-full border border-sidebar-mint/25 bg-sidebar-hover px-2 py-0.5 text-[11px] font-semibold text-sidebar-muted">
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-sidebar-mint" />
               Role Access Active
             </span>
           </div>
-          <ChevronUp className={'w-4 h-4 shrink-0 text-white/70 transition-transform ' + (isUserMenuOpen ? 'rotate-180' : '')} />
+          <ChevronUp size={16} strokeWidth={ICON_STROKE_WIDTH} className={'shrink-0 text-sidebar-muted transition-transform duration-150 ' + (isUserMenuOpen ? 'rotate-180' : '')} />
         </button>
       </div>
     </aside>

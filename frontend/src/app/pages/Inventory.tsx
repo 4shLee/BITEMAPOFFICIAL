@@ -3,15 +3,16 @@ import { useLocation, useNavigate } from 'react-router';
 import {
   AlertTriangle,
   CalendarClock,
-  Edit,
   Layers,
   MoreHorizontal,
   Package,
+  Pencil,
   Plus,
   Search,
   SlidersHorizontal,
   Trash2,
 } from 'lucide-react';
+import { ICON_STROKE_WIDTH } from '../components/ui/AppIcon';
 import { toast } from 'sonner';
 import { Header } from '../components/Layout/Header';
 import { Badge } from '../components/ui/Badge';
@@ -562,7 +563,7 @@ export function Inventory() {
                                         onClick={() => handleAddBatch(item)}
                                         className="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-sm font-semibold text-foreground transition-colors hover:bg-muted"
                                       >
-                                        <Plus className="h-3.5 w-3.5 text-primary" />
+                                        <Plus size={16} strokeWidth={ICON_STROKE_WIDTH} className="text-primary" />
                                         <span>Add Batch / Restock</span>
                                       </button>
                                     )}
@@ -573,7 +574,7 @@ export function Inventory() {
                                         onClick={() => handleAdjustStock(item)}
                                         className="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-sm font-semibold text-foreground transition-colors hover:bg-muted"
                                       >
-                                        <SlidersHorizontal className="h-3.5 w-3.5 text-primary" />
+                                        <SlidersHorizontal size={16} strokeWidth={ICON_STROKE_WIDTH} className="text-primary" />
                                         <span>Adjust Stock</span>
                                       </button>
                                     )}
@@ -584,7 +585,7 @@ export function Inventory() {
                                         onClick={() => handleEdit(item)}
                                         className="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-sm font-semibold text-foreground transition-colors hover:bg-muted"
                                       >
-                                        <Edit className="h-3.5 w-3.5 text-primary" />
+                                        <Pencil size={16} strokeWidth={ICON_STROKE_WIDTH} className="text-primary" />
                                         <span>Edit Product</span>
                                       </button>
                                     )}
@@ -595,7 +596,7 @@ export function Inventory() {
                                         onClick={() => handleRequestDeleteProduct(item)}
                                         className="flex w-full items-center gap-2.5 border-t border-border/60 px-3.5 py-2 text-left text-sm font-semibold text-destructive transition-colors hover:bg-destructive-bg/50"
                                       >
-                                        <Trash2 className="h-3.5 w-3.5 text-destructive" />
+                                        <Trash2 size={16} strokeWidth={ICON_STROKE_WIDTH} className="text-destructive" />
                                         <span>Delete Product</span>
                                       </button>
                                     )}

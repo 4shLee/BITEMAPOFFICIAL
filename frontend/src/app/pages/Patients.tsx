@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
-import { Search, Filter, Plus, Edit, Eye, Trash2, AlertCircle, RefreshCw } from 'lucide-react';
+import { Search, Filter, Plus, Pencil, Eye, Trash2, AlertCircle, RefreshCw } from 'lucide-react';
+import { ICON_STROKE_WIDTH } from '../components/ui/AppIcon';
 import { useNavigate } from 'react-router';
 import { toast } from 'sonner';
 import { Header } from '../components/Layout/Header';
@@ -124,7 +125,7 @@ export function Patients() {
       <Header title="Patient Registry" breadcrumbs={['Patients', 'Registry']} />
 
       <div className="px-5 py-5 lg:px-7 lg:py-6">
-        <div className="overflow-hidden rounded-3xl border border-border/80 bg-card shadow-sm shadow-slate-900/5">
+        <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm shadow-slate-900/5">
           <div className="border-b border-border px-5 py-4">
             <div className="flex flex-wrap items-center gap-4">
               <div className="relative min-w-[240px] flex-1">
@@ -134,10 +135,10 @@ export function Patients() {
                   placeholder="Search patients by name, barangay..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="h-10 w-full rounded-full border border-input bg-input-background pl-10 pr-4 text-sm shadow-sm focus:border-primary/60 focus:outline-none focus:ring-2 focus:ring-primary/20"
+                  className="h-10 w-full rounded-xl border border-input bg-input-background pl-10 pr-4 text-sm shadow-xs focus:border-primary/60 focus:outline-none focus:ring-2 focus:ring-ring/20 transition-all"
                 />
               </div>
-              <div className="flex min-w-[180px] items-center gap-2 rounded-lg border border-input bg-input-background px-3">
+              <div className="flex min-w-[180px] items-center gap-2 rounded-xl border border-input bg-input-background px-3">
                 <Filter className="h-4 w-4" />
                 <select
                   aria-label="Filter patients by barangay"
@@ -230,7 +231,7 @@ export function Patients() {
                             title="View Details"
                             aria-label="View patient details"
                           >
-                            <Eye className="w-5 h-5" />
+                            <Eye size={16} strokeWidth={ICON_STROKE_WIDTH} />
                           </button>
                           {canUpdatePatient && (
                             <button
@@ -239,7 +240,7 @@ export function Patients() {
                               title="Edit"
                               aria-label="Edit patient"
                             >
-                              <Edit className="w-5 h-5" />
+                              <Pencil size={16} strokeWidth={ICON_STROKE_WIDTH} />
                             </button>
                           )}
                           {canDeletePatient && (
@@ -249,7 +250,7 @@ export function Patients() {
                               title="Delete"
                               aria-label="Delete patient"
                             >
-                              <Trash2 className="w-5 h-5" />
+                              <Trash2 size={16} strokeWidth={ICON_STROKE_WIDTH} />
                             </button>
                           )}
                         </div>

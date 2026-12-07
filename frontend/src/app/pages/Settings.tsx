@@ -138,7 +138,7 @@ function Toggle({ checked, onChange, disabled = false }: { checked: boolean; onC
 
 function SettingsCard({ title, description, icon: Icon, tone, children }: { title: string; description: string; icon: LucideIcon; tone: string; children: ReactNode }) {
   return (
-    <section className="rounded-2xl border border-emerald-900/5 bg-white p-4 shadow-[0_14px_35px_rgba(15,23,42,0.06)]">
+    <section className="rounded-2xl border border-border bg-card p-5 shadow-sm shadow-slate-900/5">
       <div className="mb-4 flex items-center gap-3">
         <div className={'flex h-10 w-10 items-center justify-center rounded-xl ' + tone}>
           <Icon className="h-5 w-5" />
@@ -167,8 +167,8 @@ function ToggleRow({ title, description, checked, onChange, disabled = false }: 
 
 function Modal({ title, children, onClose }: { title: string; children: ReactNode; onClose: () => void }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/35 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-md rounded-3xl border border-white/70 bg-white p-6 shadow-2xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/45 p-4 backdrop-blur-[2px]">
+      <div className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-xl">
         <div className="mb-5 flex items-start justify-between gap-4">
           <h3 className="text-lg font-bold text-foreground">{title}</h3>
           <button type="button" onClick={onClose} className="rounded-full bg-muted p-2 text-muted-foreground hover:text-foreground">
@@ -366,10 +366,10 @@ export function Settings() {
 
   if (!isSystemAdmin && !isClinicAdmin) {
     return (
-      <div className="flex-1 bg-[#f3f7f5]">
+      <div className="flex-1 bg-background">
         <Header title="Settings" breadcrumbs={['Admin', 'Settings']} />
         <div className="p-6">
-          <div className="rounded-2xl border border-border bg-white p-10 text-center text-sm text-muted-foreground shadow-sm">
+          <div className="rounded-2xl border border-border bg-card p-10 text-center text-sm text-muted-foreground shadow-sm shadow-slate-900/5">
             Settings are not available for your role.
           </div>
         </div>
@@ -384,7 +384,7 @@ export function Settings() {
       <div className="p-6 pb-24">
         <div className="mx-auto max-w-[1440px] space-y-5">
           {loading ? (
-            <div className="rounded-2xl border border-border bg-white p-10 text-center text-sm text-muted-foreground shadow-sm">
+            <div className="rounded-2xl border border-border bg-card p-10 text-center text-sm text-muted-foreground shadow-sm shadow-slate-900/5">
               Loading settings...
             </div>
           ) : isSystemAdmin ? (
@@ -471,7 +471,7 @@ export function Settings() {
             </div>
           )}
 
-          <div className="sticky bottom-3 z-10 rounded-2xl border border-emerald-900/5 bg-white/95 px-4 py-3 shadow-[0_-8px_24px_rgba(15,23,42,0.06)] backdrop-blur">
+          <div className="sticky bottom-3 z-10 rounded-2xl border border-border bg-card/95 px-4 py-3 shadow-md shadow-slate-900/5 backdrop-blur">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-sm font-medium text-muted-foreground">
                 {hasChanges ? 'Unsaved changes are ready to apply.' : 'No unsaved changes.'}

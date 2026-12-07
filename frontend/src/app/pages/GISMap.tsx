@@ -246,14 +246,14 @@ export function GISMap() {
   const bannerMessage = basemapError || boundaryError;
 
   return (
-    <div className="min-h-screen flex-1 bg-[#f3f7f5]">
+    <div className="min-h-screen flex-1 bg-background">
       <Header title="GIS Heatmap & Analysis" breadcrumbs={['GIS Map', 'Barangay Analysis']} />
 
       <div className="grid grid-cols-1 gap-5 px-5 py-5 lg:px-7 lg:py-6 xl:grid-cols-[minmax(0,1fr)_360px]">
-        <div className="flex min-w-0 flex-col overflow-hidden xl:sticky xl:top-24 xl:self-start rounded-3xl border border-emerald-900/5 bg-white shadow-[0_14px_35px_rgba(15,23,42,0.06)]">
-          <div className="shrink-0 border-b border-slate-100 px-5 py-4">
-            <h2 className="text-base font-extrabold text-slate-950">Barangay Incident Heatmap</h2>
-            <p className="mt-0.5 text-sm font-medium text-slate-500">Click a barangay or marker to inspect incident density, risk, and PEP compliance.</p>
+        <div className="flex min-w-0 flex-col overflow-hidden xl:sticky xl:top-24 xl:self-start rounded-2xl border border-border bg-card shadow-sm shadow-slate-900/5">
+          <div className="shrink-0 border-b border-border px-5 py-4">
+            <h2 className="text-base font-bold text-foreground">Barangay Incident Heatmap</h2>
+            <p className="mt-0.5 text-sm font-medium text-muted-foreground">Click a barangay or marker to inspect incident density, risk, and PEP compliance.</p>
           </div>
           <div className="relative h-[520px] md:h-[620px] xl:h-[min(720px,calc(100vh-185px))] xl:min-h-[650px]">
             {/* Inline positioning: maplibre-gl.css (unlayered) sets .maplibregl-map { position: relative },
@@ -300,42 +300,42 @@ export function GISMap() {
         </div>
 
         <aside className="space-y-4 xl:sticky xl:top-24 xl:self-start">
-          <div className="rounded-3xl border border-emerald-900/5 bg-white p-5 shadow-[0_14px_35px_rgba(15,23,42,0.06)]">
+          <div className="rounded-2xl border border-border bg-card p-5 shadow-sm shadow-slate-900/5">
             {selectedData ? (
               <div className="space-y-5">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <h2 className="truncate text-lg font-extrabold text-slate-950">{selectedData.barangay_name}</h2>
-                    <p className="mt-0.5 text-sm font-medium text-slate-500">Barangay Analysis</p>
+                    <h2 className="truncate text-lg font-bold text-foreground">{selectedData.barangay_name}</h2>
+                    <p className="mt-0.5 text-sm font-medium text-muted-foreground">Barangay Analysis</p>
                   </div>
                   <Badge variant={getRiskVariant(selectedData.risk_level)}>{selectedData.risk_level}</Badge>
                 </div>
 
-                <div className="rounded-2xl bg-emerald-50 px-4 py-3">
+                <div className="rounded-xl bg-primary-bg px-4 py-3">
                   <div className="flex items-baseline gap-2">
-                    <span className="text-3xl font-bold leading-none text-slate-950">{selectedData.total_incident_count}</span>
-                    <span className="text-sm font-medium text-slate-500">incidents</span>
+                    <span className="text-3xl font-bold leading-none text-foreground tabular-nums">{selectedData.total_incident_count}</span>
+                    <span className="text-sm font-medium text-muted-foreground">incidents</span>
                   </div>
-                  <p className="mt-1 text-xs text-slate-500">Total bite cases reported</p>
+                  <p className="mt-1 text-xs text-muted-foreground">Total bite cases reported</p>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
-                  <div className="rounded-2xl bg-slate-50 px-3 py-3">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Top Animal</p>
-                    <p className="mt-1 text-sm font-bold text-slate-900">{selectedData.top_animal_type}</p>
+                  <div className="rounded-xl border border-border/60 bg-background/70 px-3 py-3">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Top Animal</p>
+                    <p className="mt-1 text-sm font-bold text-foreground">{selectedData.top_animal_type}</p>
                   </div>
-                  <div className="rounded-2xl bg-slate-50 px-3 py-3">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Risk Level</p>
-                    <p className="mt-1 text-sm font-bold text-slate-900">{selectedData.risk_level}</p>
+                  <div className="rounded-xl border border-border/60 bg-background/70 px-3 py-3">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Risk Level</p>
+                    <p className="mt-1 text-sm font-bold text-foreground">{selectedData.risk_level}</p>
                   </div>
                 </div>
 
                 <div>
                   <div className="mb-2 flex items-center justify-between">
-                    <p className="text-sm font-semibold text-slate-500">PEP Compliance Rate</p>
-                    <span className="text-sm font-bold text-slate-950">{selectedData.pep_compliance_rate}%</span>
+                    <p className="text-sm font-semibold text-muted-foreground">PEP Compliance Rate</p>
+                    <span className="text-sm font-bold text-foreground tabular-nums">{selectedData.pep_compliance_rate}%</span>
                   </div>
-                  <div className="h-2 overflow-hidden rounded-full bg-slate-100">
+                  <div className="h-2 overflow-hidden rounded-full bg-muted">
                     <div
                       className="h-full bg-primary"
                       style={{ width: selectedData.pep_compliance_rate + '%' }}
@@ -344,15 +344,15 @@ export function GISMap() {
                 </div>
               </div>
             ) : (
-              <div className="rounded-2xl bg-slate-50 px-4 py-8 text-center">
-                <h2 className="text-base font-extrabold text-slate-950">Barangay Analysis</h2>
-                <p className="mx-auto mt-2 max-w-56 text-sm text-slate-500">Select a barangay on the map to view analysis.</p>
+              <div className="rounded-xl bg-background/70 px-4 py-8 text-center">
+                <h2 className="text-base font-bold text-foreground">Barangay Analysis</h2>
+                <p className="mx-auto mt-2 max-w-56 text-sm text-muted-foreground">Select a barangay on the map to view analysis.</p>
               </div>
             )}
           </div>
 
-          <div className="rounded-3xl border border-emerald-900/5 bg-white p-5 shadow-[0_14px_35px_rgba(15,23,42,0.06)]">
-            <h3 className="text-base font-extrabold text-slate-950">Filters</h3>
+          <div className="rounded-2xl border border-border bg-card p-5 shadow-sm shadow-slate-900/5">
+            <h3 className="text-base font-bold text-foreground">Filters</h3>
             <div className="mt-4 space-y-3">
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-1">
                 <Input

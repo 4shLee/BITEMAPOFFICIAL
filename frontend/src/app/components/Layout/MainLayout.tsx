@@ -177,7 +177,7 @@ export function MainLayout() {
 
   return (
     <HeaderAlertsProvider value={{ quickAlerts, clinicPriorityCount, clinicSmsSimulation, alertsLoading }}>
-      <div className="flex h-dvh overflow-hidden bg-[#eef3ef]">
+      <div className="flex h-dvh overflow-hidden bg-background">
         <div className="max-md:hidden">
           <Sidebar />
         </div>

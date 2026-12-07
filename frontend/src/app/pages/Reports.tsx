@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { FileText, Download, CheckCircle, ClipboardList } from 'lucide-react';
+import { FileText, Download, CheckCircle2, ClipboardList } from 'lucide-react';
+import { ICON_STROKE_WIDTH } from '../components/ui/AppIcon';
 import { Header } from '../components/Layout/Header';
 import { Input } from '../components/ui/Input';
 import { Select } from '../components/ui/Select';
@@ -261,20 +262,20 @@ export function Reports() {
     <div className="flex-1">
       <Header title="Report Generation" breadcrumbs={['Reports', 'Generate']} />
 
-      <div className="p-8">
+      <div className="p-6 lg:p-8">
         <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
           <div className="space-y-4">
-            <div className="bg-card border border-border rounded-xl overflow-hidden shadow-sm">
+            <div className="bg-card border border-border rounded-2xl overflow-hidden shadow-sm shadow-slate-900/5">
               <div className="px-6 py-4 border-b border-border flex items-center gap-3">
                 <FileText className="w-5 h-5 text-primary" />
                 <h2 className="text-base font-bold text-foreground">Report Preview</h2>
                 {preview && (
                   <span className="ml-auto text-xs font-medium text-success bg-success-bg px-2 py-0.5 rounded-full flex items-center gap-1">
-                    <CheckCircle className="w-3 h-3" /> Ready
+                    <CheckCircle2 size={14} strokeWidth={ICON_STROKE_WIDTH} /> Ready
                   </span>
                 )}
               </div>
-              <div className="p-8">
+              <div className="p-6 lg:p-8">
                 {preview ? (
                   <>
                     <div className="mb-6">
@@ -357,7 +358,7 @@ export function Reports() {
           </div>
 
           <aside className="space-y-4 xl:sticky xl:top-24 xl:self-start">
-            <div className="bg-card border border-border rounded-xl p-6 shadow-sm">
+            <div className="bg-card border border-border rounded-2xl p-6 shadow-sm shadow-slate-900/5">
               <h2 className="text-base font-bold text-foreground mb-4">Report Configuration</h2>
               <div className="space-y-4">
                 <Select
@@ -401,7 +402,7 @@ export function Reports() {
                 </>
               ) : preview ? (
                 <>
-                  <CheckCircle className="w-4 h-4" />
+                  <CheckCircle2 size={18} strokeWidth={ICON_STROKE_WIDTH} />
                   Re-generate Report
                 </>
               ) : (

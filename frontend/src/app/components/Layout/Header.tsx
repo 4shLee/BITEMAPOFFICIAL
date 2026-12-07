@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AlertTriangle, ArrowLeft, Bell, ChevronRight, Clock3, ShieldAlert } from 'lucide-react';
+import { AppIcon } from '../ui/AppIcon';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { canAccessPath, getStoredUser, getUserInitial, isSystemAdminRole } from '../../../lib/auth/roleAccess';
 import { useHeaderAlerts } from './HeaderAlertsContext';
@@ -35,7 +35,7 @@ export function Header({ title, breadcrumbs = [] }: HeaderProps) {
           : '';
 
   return (
-    <header className="sticky top-0 z-[1000] border-b border-border/70 bg-background/95 px-6 py-3 backdrop-blur lg:px-8">
+    <header className="sticky top-0 z-[1000] border-b border-border bg-card/90 px-6 py-3 backdrop-blur-md lg:px-8">
       <div className="flex items-center justify-between gap-4 lg:gap-8">
         {/* Left: Breadcrumbs & Page Title */}
         <div className="min-w-0 shrink-0">
@@ -44,12 +44,12 @@ export function Header({ title, breadcrumbs = [] }: HeaderProps) {
               {breadcrumbs.map((crumb, i) => (
                 <div key={i} className="flex items-center gap-1.5">
                   <span>{crumb}</span>
-                  {i < breadcrumbs.length - 1 && <ChevronRight className="w-3 h-3" />}
+                  {i < breadcrumbs.length - 1 && <AppIcon name="chevronRight" size={14} />}
                 </div>
               ))}
             </div>
           )}
-          <h1 className="text-2xl font-extrabold tracking-tight text-foreground">{title}</h1>
+          <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">{title}</h1>
         </div>
 
         {/* Center: Long, horizontally centered Global Search Bar with attached dropdown (Available across ALL modules) */}
@@ -65,7 +65,7 @@ export function Header({ title, breadcrumbs = [] }: HeaderProps) {
               onClick={() => navigate('/incidents')}
               className="hidden h-9 items-center justify-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold leading-none text-primary-foreground shadow-sm shadow-emerald-900/10 transition-colors hover:bg-primary-dark lg:inline-flex"
             >
-              <ArrowLeft className="h-4 w-4" />
+              <AppIcon name="back" preset="button" />
               Back to Incidents
             </button>
           )}
@@ -77,7 +77,7 @@ export function Header({ title, breadcrumbs = [] }: HeaderProps) {
               className={'relative flex h-9 w-9 items-center justify-center rounded-full border bg-card shadow-sm transition-colors ' + (alertCount > 0 ? 'border-destructive/35 bg-destructive-bg hover:bg-destructive-bg' : 'border-border hover:border-primary/40 hover:bg-primary-bg')}
               aria-label="Open notifications"
             >
-              <Bell className={'w-4 h-4 ' + (alertCount > 0 ? 'text-destructive' : 'text-muted-foreground')} />
+              <AppIcon name="bell" preset="button" className={alertCount > 0 ? 'text-destructive' : 'text-muted-foreground'} />
               {alertCount > 0 && (
                 <span className="absolute -top-1.5 -right-1.5 min-w-5 h-5 px-1 rounded-full bg-destructive text-white text-[11px] font-bold flex items-center justify-center ring-2 ring-background">
                   {priorityCount > 9 ? '9+' : priorityCount}
@@ -91,7 +91,7 @@ export function Header({ title, breadcrumbs = [] }: HeaderProps) {
                   <div>
                     <p className="text-sm font-semibold text-foreground">Notifications</p>
                   </div>
-                  {isSystemAdmin ? <ShieldAlert className="w-4 h-4 text-primary shrink-0" /> : <Clock3 className="w-4 h-4 text-primary shrink-0" />}
+                  {isSystemAdmin ? <AppIcon name="securityAlert" size={16} className="text-primary" /> : <AppIcon name="clock" size={16} className="text-primary" />}
                 </div>
 
                 <div className="max-h-72 overflow-y-auto">
@@ -111,7 +111,7 @@ export function Header({ title, breadcrumbs = [] }: HeaderProps) {
                     >
                       <div className="flex items-start gap-3">
                         <div className={'mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full ' + (alert.tone === 'danger' ? 'bg-destructive-bg text-destructive' : alert.tone === 'warning' ? 'bg-warning-bg text-warning' : 'bg-primary-bg text-primary')}>
-                          {alert.tone === 'danger' ? <AlertTriangle className="h-3.5 w-3.5" /> : <Bell className="h-3.5 w-3.5" />}
+                          {alert.tone === 'danger' ? <AppIcon name="warning" size={15} /> : <AppIcon name="bell" size={15} />}
                         </div>
                         <div className="min-w-0">
                           <p className="text-sm font-medium text-foreground">{alert.title}</p>
@@ -129,7 +129,7 @@ export function Header({ title, breadcrumbs = [] }: HeaderProps) {
                     >
                       <div className="flex items-start gap-3">
                         <div className={'mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full ' + (primaryClinicAlert?.tone === 'danger' ? 'bg-destructive-bg text-destructive' : primaryClinicAlert?.tone === 'warning' ? 'bg-warning-bg text-warning' : 'bg-primary-bg text-primary')}>
-                          {primaryClinicAlert?.tone === 'danger' ? <AlertTriangle className="h-4 w-4" /> : <Bell className="h-4 w-4" />}
+                          {primaryClinicAlert?.tone === 'danger' ? <AppIcon name="warning" size={16} /> : <AppIcon name="bell" size={16} />}
                         </div>
                         <div className="min-w-0">
                           <p className="text-sm font-semibold leading-5 text-foreground">{primaryClinicSummary}</p>
@@ -157,10 +157,7 @@ export function Header({ title, breadcrumbs = [] }: HeaderProps) {
             )}
           </div>
 
-          <div
-            className="flex h-9 w-9 cursor-default items-center justify-center rounded-2xl text-sm font-bold text-white shadow-sm shadow-emerald-900/20"
-            style={{ background: 'linear-gradient(135deg, #078C55 0%, #05603A 100%)' }}
-          >
+          <div className="flex h-9 w-9 cursor-default items-center justify-center rounded-xl bg-primary text-sm font-bold text-primary-foreground shadow-xs">
             {getUserInitial(currentUser)}
           </div>
         </div>

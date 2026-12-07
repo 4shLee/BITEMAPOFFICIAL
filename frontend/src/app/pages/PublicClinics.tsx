@@ -6,7 +6,7 @@ import {
   Building2,
   CheckCircle2,
   ChevronDown,
-  Clock3,
+  Clock,
   Compass,
   ExternalLink,
   HeartPulse,
@@ -24,7 +24,7 @@ import {
   Star,
   X,
 } from 'lucide-react';
-import { publicAPI } from '../../lib/services/api';
+import { ICON_STROKE_WIDTH } from '../components/ui/AppIcon';
 import { getDefaultPathForRole, getStoredUser, hasAuthSession } from '../../lib/auth/roleAccess';
 import { AnimatedGISBackground } from '../components/Brand/AnimatedGISBackground';
 import { BITEMAP_FONT_FAMILY, BITEMAP_LOGO_SRC } from '../components/Brand/brand';
@@ -231,7 +231,7 @@ export function PublicClinics() {
         const userPopup = new maplibregl.Popup({ offset: 16, closeButton: false })
           .setLngLat([userLocation.lng, userLocation.lat])
           .setHTML(
-            `<div style="font-family: inherit; font-size: 12px; font-weight: 700; color: #0369a1; padding: 2px 4px;">📍 Your Current Location</div>`,
+            `<div style="font-family: inherit; font-size: 12px; font-weight: 700; color: #0369a1; padding: 2px 4px; display: inline-flex; align-items: center; gap: 5px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><span>Your Current Location</span></div>`,
           );
 
         const marker = new maplibregl.Marker({ element: pinEl })
@@ -355,35 +355,35 @@ export function PublicClinics() {
           <div style="display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; padding: 2px 7px; border-radius: 9999px; margin-bottom: 5px; ${
             isPartner ? 'background: #ecfdf5; color: #047857;' : 'background: #f1f5f9; color: #475569;'
           }">
-            ${isPartner ? '★ BITEMAP Partner Clinic' : 'Directory Reference'}
+            ${isPartner ? '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><span>BITEMAP Partner Clinic</span>' : 'Directory Reference'}
           </div>
           <h3 style="margin: 0 0 5px 0; font-size: 13.5px; font-weight: 800; color: #0f172a; line-height: 1.25;">
             ${escapeHtml(clinic.name)}
           </h3>
-          <p style="margin: 0 0 4px 0; font-size: 11.5px; color: #475569; display: flex; align-items: flex-start; gap: 4px;">
-            <span style="color: #0f766e; flex-shrink: 0;">📍</span>
+          <p style="margin: 0 0 4px 0; font-size: 11.5px; color: #475569; display: flex; align-items: flex-start; gap: 5px;">
+            <span style="color: #0B806B; flex-shrink: 0; margin-top: 1px;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span>
             <span>${escapeHtml(clinic.address || clinic.barangay || 'Address not supplied')}</span>
           </p>
           ${
             clinic.phone
-              ? `<p style="margin: 0 0 4px 0; font-size: 11.5px; color: #475569; display: flex; align-items: center; gap: 4px;">
-                   <span style="color: #0f766e; flex-shrink: 0;">📞</span>
+              ? `<p style="margin: 0 0 4px 0; font-size: 11.5px; color: #475569; display: flex; align-items: center; gap: 5px;">
+                   <span style="color: #0B806B; flex-shrink: 0;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span>
                    <span>${escapeHtml(clinic.phone)}</span>
                  </p>`
               : ''
           }
           ${
             clinic.operating_hours
-              ? `<p style="margin: 0 0 4px 0; font-size: 11px; color: #64748b; display: flex; align-items: center; gap: 4px;">
-                   <span style="color: #0f766e; flex-shrink: 0;">🕒</span>
+              ? `<p style="margin: 0 0 4px 0; font-size: 11px; color: #64748b; display: flex; align-items: center; gap: 5px;">
+                   <span style="color: #0B806B; flex-shrink: 0;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>
                    <span>${escapeHtml(clinic.operating_hours)}</span>
                  </p>`
               : ''
           }
           ${
             clinic.distanceKm != null
-              ? `<p style="margin: 0 0 6px 0; font-size: 11px; font-weight: 700; color: #0f766e; display: flex; align-items: center; gap: 4px;">
-                   <span>🧭</span>
+              ? `<p style="margin: 0 0 6px 0; font-size: 11px; font-weight: 700; color: #0B806B; display: flex; align-items: center; gap: 5px;">
+                   <span style="flex-shrink: 0;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg></span>
                    <span>${escapeHtml(formatDistance(clinic.distanceKm))}</span>
                  </p>`
               : ''
@@ -838,7 +838,7 @@ function ClinicCard({
 
         {clinic.operating_hours && (
           <p className="flex items-center gap-2 text-xs sm:text-sm">
-            <Clock3 className="h-4 w-4 shrink-0 text-teal-600" />
+            <Clock size={16} strokeWidth={ICON_STROKE_WIDTH} className="shrink-0 text-teal-600" />
             <span>{clinic.operating_hours}</span>
           </p>
         )}
@@ -950,7 +950,7 @@ function ClinicModal({
                   clinic.is_partner ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-slate-100 text-slate-600'
                 }`}
               >
-                {clinic.is_partner ? '★ BITEMAP Partner Clinic' : 'Public Directory Reference'}
+                {clinic.is_partner ? <><Star size={12} strokeWidth={ICON_STROKE_WIDTH} /> BITEMAP Partner Clinic</> : 'Public Directory Reference'}
               </span>
               {clinic.distanceKm != null && (
                 <span className="text-xs font-extrabold text-teal-700">· {formatDistance(clinic.distanceKm)}</span>
@@ -974,7 +974,7 @@ function ClinicModal({
             label="General location"
             value={[clinic.address, clinic.barangay].filter(Boolean).join(' · ') || 'Not supplied'}
           />
-          <Detail icon={Clock3} label="Operating schedule" value={clinic.operating_hours || 'Hours unavailable'} />
+          <Detail icon={Clock} label="Operating schedule" value={clinic.operating_hours || 'Hours unavailable'} />
           <Detail icon={Phone} label="Public contact" value={clinic.phone || 'Not supplied'} />
           <Detail icon={Mail} label="Public email" value={clinic.public_email || 'Not supplied'} />
         </div>

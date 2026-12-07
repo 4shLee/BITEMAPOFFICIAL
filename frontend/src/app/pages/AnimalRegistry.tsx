@@ -1,5 +1,6 @@
 import { useCallback, useState, useEffect } from 'react';
-import { Search, Filter, Plus, Edit } from 'lucide-react';
+import { Search, Filter, Plus, Pencil } from 'lucide-react';
+import { ICON_STROKE_WIDTH } from '../components/ui/AppIcon';
 import { toast } from 'sonner';
 import { Header } from '../components/Layout/Header';
 import { Badge } from '../components/ui/Badge';
@@ -150,7 +151,7 @@ export function AnimalRegistry() {
                             className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-primary/20 bg-primary/10 text-primary shadow-sm transition-colors hover:border-primary/40 hover:bg-primary/15"
                             title="Edit"
                           >
-                            <Edit className="w-5 h-5" />
+                            <Pencil size={16} strokeWidth={ICON_STROKE_WIDTH} />
                           </button>
                         </div>
                       </td>

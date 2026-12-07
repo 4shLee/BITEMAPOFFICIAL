@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
-import { ArrowLeft, CalendarDays, Edit, MapPin, PawPrint, Stethoscope, UserRound } from 'lucide-react';
+import { ArrowLeft, CalendarDays, MapPin, PawPrint, Pencil, Stethoscope, User } from 'lucide-react';
+import { ICON_STROKE_WIDTH } from '../components/ui/AppIcon';
 import { Header } from '../components/Layout/Header';
 import { Button } from '../components/ui/Button';
 import { Badge } from '../components/ui/Badge';
@@ -242,7 +243,7 @@ export function IncidentDetail() {
               </div>
                 {canUpdateIncident && (
                   <Button type="button" size="sm" className="shrink-0" onClick={() => navigate('/incidents/' + incident.id + '/edit')}>
-                    <Edit className="mr-2 h-4 w-4" />
+                    <Pencil size={18} strokeWidth={ICON_STROKE_WIDTH} />
                     Edit Incident
                   </Button>
                 )}
@@ -253,14 +254,14 @@ export function IncidentDetail() {
               <div className="rounded-2xl border border-border bg-white p-4 shadow-sm">
                 <div className="mb-3 flex items-center gap-2">
                   <div className="rounded-xl bg-emerald-50 p-2 text-primary">
-                    <UserRound className="h-4 w-4" />
+                    <User size={18} strokeWidth={ICON_STROKE_WIDTH} />
                   </div>
                   <h3 className="text-base font-extrabold text-foreground">Incident Summary</h3>
                 </div>
                 <div className="grid gap-4 lg:grid-cols-3">
                   <section className="rounded-xl bg-[#f8faf9] p-3">
                     <div className="mb-3 flex items-center gap-2">
-                      <UserRound className="h-4 w-4 text-primary" />
+                      <User size={16} strokeWidth={ICON_STROKE_WIDTH} className="text-primary" />
                       <h4 className="text-sm font-bold text-foreground">Patient</h4>
                     </div>
                     <div className="grid gap-3">

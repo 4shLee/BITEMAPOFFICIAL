@@ -4,8 +4,9 @@ import {
   Users, Syringe, Clock, MapPin, AlertTriangle,
   ChevronRight, RefreshCw, CalendarDays, Package,
   Bell, ClipboardPlus, UserCheck, ShieldAlert,
-  Database, MessageSquare, ServerCog, Settings2, Activity, UserCog, type LucideIcon
+  Database, MessageSquare, ServerCog, Settings, Activity, UserCog, type LucideIcon
 } from 'lucide-react';
+import { AppIcon } from '../components/ui/AppIcon';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
   PieChart, Pie, Cell
@@ -22,9 +23,9 @@ import { canPerformAction, getRoleLabel, getStoredUser, normalizeRoleKey } from 
 // ─── Constants & Types ────────────────────────────────────────────────────────
 
 const STATUS_COLOR: Record<string, string> = {
-  ok:       '#0D9488',
-  low:      '#F59E0B',
-  critical: '#F43F5E',
+  ok:       '#0B806B',
+  low:      '#D98A14',
+  critical: '#D92D20',
 };
 
 const STATUS_LABEL: Record<string, string> = {
@@ -153,10 +154,10 @@ function getDefaultMonthlyTrends(): MonthlyTrend[] {
 }
 
 const defaultVaccinationCompliance: ComplianceItem[] = [
-  { name: 'Completed',   value: 0, color: '#0D9488' },
-  { name: 'Rescheduled', value: 0, color: '#06B6D4' },
-  { name: 'Pending',     value: 0, color: '#F59E0B' },
-  { name: 'Missed Dose', value: 0, color: '#F43F5E' },
+  { name: 'Completed',   value: 0, color: '#0B806B' },
+  { name: 'Rescheduled', value: 0, color: '#1283C7' },
+  { name: 'Pending',     value: 0, color: '#D98A14' },
+  { name: 'Missed Dose', value: 0, color: '#D92D20' },
 ];
 
 function ChartTooltip({ active, payload, label }: { active?: boolean; payload?: ChartTooltipEntry[]; label?: ReactNode }) {
@@ -208,28 +209,28 @@ function NurseKpiCard({ title, value, helper, icon: Icon, tone, to, accentBorder
           : '';
 
   const content = (
-    <div className={`h-full flex flex-col justify-between rounded-3xl border border-emerald-900/5 bg-white p-5 shadow-[0_14px_35px_rgba(15,23,42,0.06)] transition-all duration-200 ${leftBorderClass} ${to ? 'group hover:-translate-y-1 hover:shadow-[0_20px_45px_rgba(15,23,42,0.12)] hover:border-emerald-500/30 cursor-pointer' : 'hover:shadow-[0_18px_42px_rgba(15,23,42,0.09)]'}`}>
+    <div className={`h-full flex flex-col justify-between rounded-2xl border border-border bg-card p-5 shadow-sm shadow-slate-900/5 transition-all duration-200 ${leftBorderClass} ${to ? 'group hover:-translate-y-0.5 hover:shadow-md hover:border-primary/35 cursor-pointer' : 'hover:shadow-md'}`}>
       <div>
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-1.5">
-              <p className="text-sm font-semibold text-slate-600 transition-colors group-hover:text-slate-900">{title}</p>
+              <p className="text-sm font-semibold text-muted-foreground transition-colors group-hover:text-foreground">{title}</p>
               {scopeLabel && (
-                <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-500">
+                <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-semibold text-muted-foreground">
                   {scopeLabel}
                 </span>
               )}
               {to && !actionLabel && (
-                <ChevronRight className="w-3.5 h-3.5 text-slate-400 opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all" />
+                <ChevronRight className="w-3.5 h-3.5 text-muted-foreground opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all" />
               )}
             </div>
-            <p className="mt-2 text-[36px] font-semibold leading-[40px] tracking-tight text-slate-950 tabular-nums">{value}</p>
+            <p className="mt-2.5 text-[34px] font-bold leading-[38px] tracking-tight text-foreground tabular-nums">{value}</p>
           </div>
-          <div className={'w-12 h-12 shrink-0 rounded-2xl border flex items-center justify-center shadow-sm transition-colors ' + toneClass}>
-            <Icon className="w-5 h-5" />
+          <div className={'w-11 h-11 shrink-0 rounded-xl border flex items-center justify-center transition-colors ' + toneClass}>
+            <AppIcon icon={Icon} preset="dashboard" />
           </div>
         </div>
-        <p className="mt-2.5 text-sm font-normal leading-snug text-slate-500">{helper}</p>
+        <p className="mt-2.5 text-sm font-normal leading-snug text-muted-foreground">{helper}</p>
       </div>
       {actionLabel && (
         <p className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-amber-700 group-hover:text-amber-800 group-hover:underline">
@@ -273,14 +274,14 @@ function GisOverviewCard({
   highRiskWatchlist: HighRiskBarangay[];
 }) {
   return (
-    <div className="overflow-hidden rounded-3xl border border-emerald-900/5 bg-white shadow-[0_14px_35px_rgba(15,23,42,0.06)] flex flex-col">
-      <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
+    <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm shadow-slate-900/5 flex flex-col">
+      <div className="px-6 py-4 border-b border-border flex items-center justify-between gap-3">
         <div>
-          <h2 className="text-base font-bold text-slate-950">GIS Overview</h2>
-          <p className="text-sm font-normal text-slate-500 mt-0.5">Geographic incident monitoring · All-Time</p>
+          <h2 className="text-base font-bold text-foreground">GIS Overview</h2>
+          <p className="text-sm font-normal text-muted-foreground mt-0.5">Geographic incident monitoring · All-Time</p>
         </div>
-        <Link to="/gis-map" className="text-sm text-emerald-700 font-bold flex items-center gap-0.5 hover:underline whitespace-nowrap">
-          View GIS map <ChevronRight className="w-3 h-3" />
+        <Link to="/gis-map" className="text-sm text-primary font-semibold flex items-center gap-0.5 hover:text-primary-dark hover:underline whitespace-nowrap">
+          View GIS map <ChevronRight className="w-3.5 h-3.5" />
         </Link>
       </div>
       <div className="p-5 grid grid-cols-1 sm:grid-cols-[175px_minmax(0,1fr)] gap-4 items-stretch flex-1">
@@ -288,28 +289,28 @@ function GisOverviewCard({
 
         <div className="flex flex-col justify-between space-y-3 min-w-0">
           <div>
-            <p className="text-xs font-semibold text-slate-700 uppercase tracking-wide">High-risk areas</p>
+            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">High-risk areas</p>
             <div className="mt-1.5 flex items-center gap-2">
-              <span className={`flex items-center justify-center font-bold text-[18px] w-8 h-8 rounded-lg ${highRiskAlertCount > 0 ? 'bg-red-50 text-red-700' : 'bg-emerald-50 text-emerald-700'}`}>
+              <span className={`flex items-center justify-center font-bold text-[18px] w-8 h-8 rounded-lg ${highRiskAlertCount > 0 ? 'bg-destructive-bg text-destructive' : 'bg-primary-bg text-primary'}`}>
                 {highRiskAlertCount}
               </span>
-              <span className="text-sm font-medium text-slate-900">active Critical/High barangays</span>
+              <span className="text-sm font-medium text-foreground">active Critical/High barangays</span>
             </div>
           </div>
 
           {highRiskWatchlist.length === 0 || highRiskWatchlist.every((b) => b.cases === 0) ? (
-            <div className="rounded-2xl bg-slate-50/70 p-3.5 text-center">
-              <p className="text-sm font-medium text-slate-700">All barangays currently at Low risk</p>
-              <p className="text-xs text-slate-400 mt-0.5">0 bite incidents reported across monitored areas.</p>
+            <div className="rounded-xl border border-border/60 bg-background/70 p-3.5 text-center">
+              <p className="text-sm font-medium text-foreground">All barangays currently at Low risk</p>
+              <p className="text-xs text-muted-foreground mt-0.5">0 bite incidents reported across monitored areas.</p>
             </div>
           ) : (
             <>
               {highRiskWatchlist[0] && (
-                <div className="rounded-2xl bg-slate-50/80 px-3.5 py-2.5">
-                  <p className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Top area</p>
+                <div className="rounded-xl border border-border/60 bg-background/70 px-3.5 py-2.5">
+                  <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wide">Top area</p>
                   <div className="mt-0.5 flex items-baseline justify-between gap-2">
-                    <p className="text-base font-bold text-slate-950 truncate">{highRiskWatchlist[0].name}</p>
-                    <p className="text-sm font-semibold text-teal-700 tabular-nums shrink-0">
+                    <p className="text-base font-bold text-foreground truncate">{highRiskWatchlist[0].name}</p>
+                    <p className="text-sm font-semibold text-primary tabular-nums shrink-0">
                       {highRiskWatchlist[0].cases} case{highRiskWatchlist[0].cases !== 1 ? 's' : ''}
                     </p>
                   </div>
@@ -317,11 +318,11 @@ function GisOverviewCard({
               )}
               {highRiskWatchlist.length > 1 && (
                 <div>
-                  <p className="text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1.5">Other monitored areas</p>
+                  <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1.5">Other monitored areas</p>
                   <div className="flex flex-wrap gap-x-3 gap-y-1 text-sm">
                     {highRiskWatchlist.slice(1, 4).map((b) => (
-                      <span key={b.name} className="text-slate-600">
-                        <span className="font-semibold text-slate-900">{b.name}</span> &middot; {b.cases}
+                      <span key={b.name} className="text-muted-foreground">
+                        <span className="font-semibold text-foreground">{b.name}</span> &middot; {b.cases}
                       </span>
                     ))}
                   </div>
@@ -364,10 +365,10 @@ function NurseDashboard({
   const maxReminderValue = Math.max(1, reminderSent, reminderPending, overdueDoses);
 
   return (
-    <div className="flex-1 min-w-0 bg-[#f3f7f5]" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
+    <div className="flex-1 min-w-0 bg-background">
       <Header title="Dashboard" breadcrumbs={['Home', 'Dashboard']} />
 
-      <div className="p-6 space-y-4">
+      <div className="p-6 space-y-5">
         {lowStockItems.length > 0 && (
           <AlertBanner
             variant="warning"
@@ -379,11 +380,11 @@ function NurseDashboard({
 
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="text-2xl font-bold tracking-tight text-slate-950">Daily Clinic Workflow</h2>
-            <p className="mt-0.5 text-sm font-normal text-slate-500">PEP schedules, follow-ups, reminders, and supplies for today.</p>
+            <h2 className="text-2xl font-bold tracking-tight text-foreground">Daily Clinic Workflow</h2>
+            <p className="mt-0.5 text-sm font-normal text-muted-foreground">PEP schedules, follow-ups, reminders, and supplies for today.</p>
           </div>
-          <div className="inline-flex items-center gap-1.5 self-start sm:self-auto rounded-full border border-emerald-900/10 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-600 shadow-xs">
-            <RefreshCw className="w-3.5 h-3.5 text-teal-600" />
+          <div className="inline-flex items-center gap-1.5 self-start sm:self-auto rounded-full border border-border bg-card px-3.5 py-1.5 text-xs font-semibold text-muted-foreground shadow-xs">
+            <RefreshCw className="w-3.5 h-3.5 text-primary" />
             <span>Updated {lastUpdated}</span>
           </div>
         </div>
@@ -424,31 +425,31 @@ function NurseDashboard({
         </div>
 
         <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
-          <div className="xl:col-span-2 overflow-hidden rounded-3xl border border-emerald-900/5 bg-white shadow-[0_14px_35px_rgba(15,23,42,0.06)]">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+          <div className="xl:col-span-2 overflow-hidden rounded-2xl border border-border bg-card shadow-sm shadow-slate-900/5">
+            <div className="px-6 py-4 border-b border-border flex items-center justify-between">
               <div>
-                <h2 className="text-base font-bold text-slate-950">Today's PEP Schedule</h2>
-                <p className="text-sm font-normal text-slate-500 mt-0.5">Patients due for vaccination or schedule review today</p>
+                <h2 className="text-base font-bold text-foreground">Today's PEP Schedule</h2>
+                <p className="text-sm font-normal text-muted-foreground mt-0.5">Patients due for vaccination or schedule review today</p>
               </div>
-              <Link to="/pep-schedule" className="text-sm text-emerald-700 font-bold flex items-center gap-0.5 hover:underline">
-                Open schedule <ChevronRight className="w-3 h-3" />
+              <Link to="/pep-schedule" className="text-sm text-primary font-semibold flex items-center gap-0.5 hover:text-primary-dark hover:underline">
+                Open schedule <ChevronRight className="w-3.5 h-3.5" />
               </Link>
             </div>
             {todaySchedules.length === 0 ? (
               <div className="px-6 py-8 text-center">
-                <div className="mx-auto mb-2.5 w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
+                <div className="mx-auto mb-2.5 w-10 h-10 rounded-xl bg-primary-bg text-primary flex items-center justify-center">
                   <CalendarDays className="w-5 h-5" />
                 </div>
-                <p className="text-sm font-semibold text-slate-900">No PEP schedules due today</p>
-                <p className="text-xs font-normal text-slate-500 mt-1">Vaccination appointments scheduled for today will appear here.</p>
+                <p className="text-sm font-semibold text-foreground">No PEP schedules due today</p>
+                <p className="text-xs font-normal text-muted-foreground mt-1">Vaccination appointments scheduled for today will appear here.</p>
               </div>
             ) : (
-              <div className="divide-y divide-slate-100">
+              <div className="divide-y divide-border">
                 {todaySchedules.map((row) => (
-                  <div key={row.id} className="px-6 py-3.5 flex items-center justify-between gap-4 hover:bg-emerald-50/40 transition-colors">
+                  <div key={row.id} className="px-6 py-3.5 flex items-center justify-between gap-4 hover:bg-primary-bg/35 transition-colors">
                     <div className="min-w-0">
-                      <p className="text-sm font-semibold text-slate-900 truncate">{row.patient}</p>
-                      <p className="text-sm font-normal text-slate-500 mt-0.5">{row.dose} dose - {row.time || 'Clinic Hours'}</p>
+                      <p className="text-sm font-semibold text-foreground truncate">{row.patient}</p>
+                      <p className="text-sm font-normal text-muted-foreground mt-0.5">{row.dose} dose - {row.time || 'Clinic Hours'}</p>
                     </div>
                     <Badge variant={row.status === 'Clear' ? 'success' : row.status === 'Due today' ? 'warning' : 'info'}>
                       {row.status}
@@ -459,23 +460,23 @@ function NurseDashboard({
             )}
           </div>
 
-          <div className="rounded-3xl border border-emerald-900/5 bg-white shadow-[0_14px_35px_rgba(15,23,42,0.06)]">
-            <div className="px-6 pt-4 pb-3 border-b border-slate-100">
-              <h2 className="text-base font-bold text-slate-950">Reminder Status</h2>
-              <p className="text-sm font-normal text-slate-500 mt-0.5">SMS reminder activity today</p>
+          <div className="rounded-2xl border border-border bg-card shadow-sm shadow-slate-900/5">
+            <div className="px-6 pt-4 pb-3 border-b border-border">
+              <h2 className="text-base font-bold text-foreground">Reminder Status</h2>
+              <p className="text-sm font-normal text-muted-foreground mt-0.5">SMS reminder activity today</p>
             </div>
             <div className="p-5 space-y-3.5">
               {[
-                { label: 'Sent reminders', value: reminderSent, color: '#0D9488' },
-                { label: 'Pending sends', value: reminderPending, color: '#06B6D4' },
-                { label: 'Needs follow-up', value: overdueDoses, color: '#F43F5E' },
+                { label: 'Sent reminders', value: reminderSent, color: '#0B806B' },
+                { label: 'Pending sends', value: reminderPending, color: '#1283C7' },
+                { label: 'Needs follow-up', value: overdueDoses, color: '#D92D20' },
               ].map((item) => (
                 <div key={item.label}>
                   <div className="flex items-center justify-between mb-1.5">
-                    <span className="text-sm font-medium text-slate-500">{item.label}</span>
-                    <span className="text-sm font-semibold text-slate-900 tabular-nums">{item.value}</span>
+                    <span className="text-sm font-medium text-muted-foreground">{item.label}</span>
+                    <span className="text-sm font-semibold text-foreground tabular-nums">{item.value}</span>
                   </div>
-                  <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
+                  <div className="h-2 bg-muted rounded-full overflow-hidden">
                     <div
                       className="h-full rounded-full transition-all duration-300"
                       style={{
@@ -487,24 +488,24 @@ function NurseDashboard({
                 </div>
               ))}
               {reminderSent === 0 && reminderPending === 0 && overdueDoses === 0 && (
-                <p className="text-xs text-slate-400 text-center pt-1">No reminder activity queued for today.</p>
+                <p className="text-xs text-muted-foreground text-center pt-1">No reminder activity queued for today.</p>
               )}
-              <Link to="/notifications" className="mt-1 inline-flex items-center gap-1 text-sm font-bold text-emerald-700 hover:underline">
-                View notifications <ChevronRight className="w-3 h-3" />
+              <Link to="/notifications" className="mt-1 inline-flex items-center gap-1 text-sm font-semibold text-primary hover:text-primary-dark hover:underline">
+                View notifications <ChevronRight className="w-3.5 h-3.5" />
               </Link>
             </div>
           </div>
         </div>
 
         <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
-          <div className="xl:col-span-2 overflow-hidden rounded-3xl border border-emerald-900/5 bg-white shadow-[0_14px_35px_rgba(15,23,42,0.06)]">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+          <div className="xl:col-span-2 overflow-hidden rounded-2xl border border-border bg-card shadow-sm shadow-slate-900/5">
+            <div className="px-6 py-4 border-b border-border flex items-center justify-between">
               <div>
-                <h2 className="text-base font-bold text-slate-950">Recent Incidents</h2>
-                <p className="text-sm font-normal text-slate-500 mt-0.5">Latest cases for clinic encoding and follow-up</p>
+                <h2 className="text-base font-bold text-foreground">Recent Incidents</h2>
+                <p className="text-sm font-normal text-muted-foreground mt-0.5">Latest cases for clinic encoding and follow-up</p>
               </div>
               {canCreateIncident && (
-                <Link to="/incidents/new" className="text-sm text-emerald-700 font-bold flex items-center gap-1 hover:underline">
+                <Link to="/incidents/new" className="text-sm text-primary font-semibold flex items-center gap-1 hover:text-primary-dark hover:underline">
                   <ClipboardPlus className="w-3.5 h-3.5" />
                   Record Incident
                 </Link>
@@ -512,22 +513,22 @@ function NurseDashboard({
             </div>
             {recentIncidents.length === 0 ? (
               <div className="px-6 py-6 text-center">
-                <div className="mx-auto mb-3 w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
+                <div className="mx-auto mb-3 w-11 h-11 rounded-xl bg-primary-bg text-primary flex items-center justify-center">
                   <ClipboardPlus className="w-5 h-5" />
                 </div>
-                <p className="text-sm font-semibold text-slate-900">No recent incidents recorded today.</p>
-                <p className="text-xs font-normal text-slate-500 mt-1">Use Record Incident when a new bite case arrives.</p>
+                <p className="text-sm font-semibold text-foreground">No recent incidents recorded today.</p>
+                <p className="text-xs font-normal text-muted-foreground mt-1">Use Record Incident when a new bite case arrives.</p>
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full">
                   <thead>
-                    <tr className="bg-slate-50 text-xs font-bold text-slate-500 uppercase tracking-wide">
-                      <th className="text-left px-5 py-2.5">Date</th>
-                      <th className="text-left px-5 py-2.5">Patient</th>
-                      <th className="text-left px-5 py-2.5">Category</th>
-                      <th className="text-left px-5 py-2.5">Status</th>
-                      <th className="text-right px-4 py-2.5"><span className="sr-only">Action</span></th>
+                    <tr className="bg-muted/60 text-xs font-bold text-muted-foreground uppercase tracking-wider">
+                      <th className="text-left px-5 py-3">Date</th>
+                      <th className="text-left px-5 py-3">Patient</th>
+                      <th className="text-left px-5 py-3">Category</th>
+                      <th className="text-left px-5 py-3">Status</th>
+                      <th className="text-right px-4 py-3"><span className="sr-only">Action</span></th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border">
@@ -546,18 +547,18 @@ function NurseDashboard({
                           }}
                           className={`group cursor-pointer transition-colors ${isCatIII ? 'bg-rose-50/30 hover:bg-rose-50/60' : 'hover:bg-slate-50'}`}
                         >
-                          <td className="px-5 py-3 text-sm font-normal text-slate-500 whitespace-nowrap">
+                          <td className="px-5 py-3.5 text-sm font-normal text-muted-foreground whitespace-nowrap">
                             {incident.incident_date ? new Date(incident.incident_date).toLocaleDateString('en-PH', { month: 'short', day: 'numeric' }) : '-'}
                           </td>
-                          <td className="px-5 py-3 text-sm font-medium text-slate-900">{incident.patient?.full_name || '-'}</td>
-                          <td className="px-5 py-3">
+                          <td className="px-5 py-3.5 text-sm font-semibold text-foreground">{incident.patient?.full_name || '-'}</td>
+                          <td className="px-5 py-3.5">
                             <ExposureCategoryBadge category={incident.who_category} getCategoryVariant={getCategoryVariant} />
                           </td>
-                          <td className="px-5 py-3">
+                          <td className="px-5 py-3.5">
                             <Badge variant={incident.status === 'Active' ? 'info' : 'success'}>{incident.status || '-'}</Badge>
                           </td>
-                          <td className="px-4 py-3 text-right whitespace-nowrap">
-                            <span className="inline-flex items-center gap-0.5 text-xs font-semibold text-slate-400 group-hover:text-emerald-700 transition-colors">
+                          <td className="px-4 py-3.5 text-right whitespace-nowrap">
+                            <span className="inline-flex items-center gap-0.5 text-xs font-semibold text-muted-foreground group-hover:text-primary transition-colors">
                               View
                               <ChevronRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
                             </span>
@@ -571,24 +572,24 @@ function NurseDashboard({
             )}
           </div>
 
-          <div className="rounded-3xl border border-emerald-900/5 bg-white shadow-[0_14px_35px_rgba(15,23,42,0.06)]">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+          <div className="rounded-2xl border border-border bg-card shadow-sm shadow-slate-900/5">
+            <div className="px-6 py-4 border-b border-border flex items-center justify-between">
               <div>
-                <h2 className="text-base font-bold text-slate-950">Vaccine & Supply Status</h2>
-                <p className="text-sm font-normal text-slate-500 mt-0.5">Low and critical stock watchlist</p>
+                <h2 className="text-base font-bold text-foreground">Vaccine & Supply Status</h2>
+                <p className="text-sm font-normal text-muted-foreground mt-0.5">Low and critical stock watchlist</p>
               </div>
-              <Link to="/inventory" className="text-sm text-emerald-700 font-bold flex items-center gap-0.5 hover:underline">
-                Inventory <ChevronRight className="w-3 h-3" />
+              <Link to="/inventory" className="text-sm text-primary font-semibold flex items-center gap-0.5 hover:text-primary-dark hover:underline">
+                Inventory <ChevronRight className="w-3.5 h-3.5" />
               </Link>
             </div>
-            <div className="p-5 space-y-3.5">
+            <div className="p-5 space-y-3">
               {lowStockItems.length === 0 ? (
                 <div className="py-6 text-center">
-                  <div className="mx-auto mb-2 w-9 h-9 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
+                  <div className="mx-auto mb-2 w-9 h-9 rounded-xl bg-primary-bg text-primary flex items-center justify-center">
                     <Package className="w-4 h-4" />
                   </div>
-                  <p className="text-sm font-semibold text-slate-800">All supplies adequate</p>
-                  <p className="text-xs font-normal text-slate-400 mt-0.5">No vaccine or supply items currently below reorder levels.</p>
+                  <p className="text-sm font-semibold text-foreground">All supplies adequate</p>
+                  <p className="text-xs font-normal text-muted-foreground mt-0.5">No vaccine or supply items currently below reorder levels.</p>
                 </div>
               ) : lowStockItems.slice(0, 5).map((item) => {
                 const name = item.item_name || item.name || 'Unnamed Item';
@@ -597,15 +598,15 @@ function NurseDashboard({
                 const status = item.status || (Number(stock) <= 10 ? 'critical' : 'low');
                 const color = STATUS_COLOR[status] || STATUS_COLOR.low;
                 return (
-                  <div key={String(item.id || name)} className="rounded-2xl bg-slate-50/70 px-3 py-3">
+                  <div key={String(item.id || name)} className="rounded-xl border border-border/60 bg-background/70 px-3.5 py-3">
                     <div className="flex items-start justify-between gap-3 mb-1.5">
-                      <p className="text-sm font-semibold text-slate-900 leading-tight">{name}</p>
-                      <span className="text-xs font-bold px-1.5 py-0.5 rounded-full shrink-0" style={{ color, background: color + '1A' }}>
+                      <p className="text-sm font-semibold text-foreground leading-tight">{name}</p>
+                      <span className="text-xs font-bold px-2 py-0.5 rounded-full shrink-0" style={{ color, background: color + '1A' }}>
                         {STATUS_LABEL[status] || 'Low Stock'}
                       </span>
                     </div>
-                    <p className="text-sm font-normal text-slate-500">
-                      <span className="font-semibold text-slate-900 tabular-nums">{stock}</span> {unit} remaining
+                    <p className="text-sm font-normal text-muted-foreground">
+                      <span className="font-semibold text-foreground tabular-nums">{stock}</span> {unit} remaining
                     </p>
                   </div>
                 );
@@ -614,24 +615,24 @@ function NurseDashboard({
           </div>
         </div>
 
-        <div className="overflow-hidden rounded-3xl border border-emerald-900/5 bg-white shadow-[0_14px_35px_rgba(15,23,42,0.06)]">
-          <div className="px-6 py-4 border-b border-slate-100">
-            <h2 className="text-base font-bold text-slate-950">Recent Notifications / SMS Reminders</h2>
-            <p className="text-sm font-normal text-slate-500 mt-0.5">Quick activity summary for patient reminders</p>
+        <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm shadow-slate-900/5">
+          <div className="px-6 py-4 border-b border-border">
+            <h2 className="text-base font-bold text-foreground">Recent Notifications / SMS Reminders</h2>
+            <p className="text-sm font-normal text-muted-foreground mt-0.5">Quick activity summary for patient reminders</p>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-slate-100">
+          <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-border">
             {[
               { icon: Bell, label: 'Today reminders prepared', value: dueToday },
               { icon: Syringe, label: 'PEP doses monitored', value: stats.pendingDoses },
               { icon: AlertTriangle, label: 'Missed-dose follow-ups', value: overdueDoses },
             ].map((item) => (
-              <div key={item.label} className="p-5 flex items-center gap-3">
-                <div className="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
+              <div key={item.label} className="p-5 flex items-center gap-3.5">
+                <div className="w-11 h-11 rounded-xl bg-primary-bg text-primary flex items-center justify-center">
                   <item.icon className="w-5 h-5" />
                 </div>
                 <div>
-                  <p className="text-[22px] font-semibold leading-none text-slate-950 tabular-nums">{item.value}</p>
-                  <p className="mt-1 text-sm font-normal text-slate-500">{item.label}</p>
+                  <p className="text-[24px] font-bold leading-none text-foreground tabular-nums">{item.value}</p>
+                  <p className="mt-1 text-sm font-normal text-muted-foreground">{item.label}</p>
                 </div>
               </div>
             ))}
@@ -694,10 +695,10 @@ function ClinicAdminDashboard({
   );
 
   return (
-    <div className="flex-1 min-w-0 bg-[#f3f7f5]" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
+    <div className="flex-1 min-w-0 bg-background">
       <Header title="Dashboard" breadcrumbs={['Home', 'Dashboard']} />
 
-      <div className="p-6 space-y-4">
+      <div className="p-6 space-y-5">
         {lowStockItems.length > 0 && (
           <AlertBanner
             variant="warning"
@@ -709,17 +710,17 @@ function ClinicAdminDashboard({
 
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="text-2xl font-bold tracking-tight text-slate-950">
+            <h2 className="text-2xl font-bold tracking-tight text-foreground">
               {isDoctor ? 'Clinical & Epidemiological Overview' : 'Clinic Operations Overview'}
             </h2>
-            <p className="mt-0.5 text-sm font-normal text-slate-500">
+            <p className="mt-0.5 text-sm font-normal text-muted-foreground">
               {isDoctor
                 ? 'Medical oversight for rabies exposures, patient PEP adherence, animal vectors, and GIS incidence.'
                 : 'Clinic-wide monitoring for incidents, PEP compliance, inventory, GIS, and reports.'}
             </p>
           </div>
-          <div className="inline-flex items-center gap-1.5 self-start sm:self-auto rounded-full border border-emerald-900/10 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-600 shadow-xs">
-            <RefreshCw className="w-3.5 h-3.5 text-teal-600" />
+          <div className="inline-flex items-center gap-1.5 self-start sm:self-auto rounded-full border border-border bg-card px-3.5 py-1.5 text-xs font-semibold text-muted-foreground shadow-xs">
+            <RefreshCw className="w-3.5 h-3.5 text-primary" />
             <span>Updated {lastUpdated}</span>
           </div>
         </div>
@@ -770,44 +771,44 @@ function ClinicAdminDashboard({
         </div>
 
         <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
-          <div className="xl:col-span-2 overflow-hidden rounded-3xl border border-emerald-900/5 bg-white shadow-[0_14px_35px_rgba(15,23,42,0.06)]">
-            <div className="px-6 py-4 border-b border-slate-100 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+          <div className="xl:col-span-2 overflow-hidden rounded-2xl border border-border bg-card shadow-sm shadow-slate-900/5">
+            <div className="px-6 py-4 border-b border-border flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
               <div>
-                <h2 className="text-base font-bold text-slate-950">Monthly Bite Incident Trends</h2>
-                <p className="text-sm font-normal text-slate-500 mt-0.5">Cases reported vs. doses administered · Last 6 Months</p>
+                <h2 className="text-base font-bold text-foreground">Monthly Bite Incident Trends</h2>
+                <p className="text-sm font-normal text-muted-foreground mt-0.5">Cases reported vs. doses administered · Last 6 Months</p>
               </div>
-              <div className="flex flex-wrap items-center gap-3 text-sm font-medium text-slate-500">
-                <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm" style={{ background: '#64748B' }} /> Bite Cases</span>
-                <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm" style={{ background: '#0D9488' }} /> Vaccinated</span>
+              <div className="flex flex-wrap items-center gap-3 text-sm font-medium text-muted-foreground">
+                <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm" style={{ background: '#71838B' }} /> Bite Cases</span>
+                <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm" style={{ background: '#0B806B' }} /> Vaccinated</span>
               </div>
             </div>
             <div className="px-5 pt-4 pb-5">
               <ResponsiveContainer width="100%" height={210}>
                 <BarChart data={monthlyTrends} barGap={3} barCategoryGap="28%" margin={{ top: 2, right: 6, left: -18, bottom: 0 }}>
                   <CartesianGrid key="bc-grid" strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
-                  <XAxis key="bc-xaxis" dataKey="month" tick={{ fontSize: 12, fill: '#64748B' }} axisLine={false} tickLine={false} />
-                  <YAxis key="bc-yaxis" tick={{ fontSize: 12, fill: '#64748B' }} axisLine={false} tickLine={false} allowDecimals={false} />
-                  <Tooltip key="bc-tooltip" content={<ChartTooltip />} cursor={{ fill: '#F0FDFA' }} />
-                  <Bar key="bc-bar-cases" dataKey="cases" name="Bite Cases" fill="#64748B" radius={[4, 4, 0, 0]} />
-                  <Bar key="bc-bar-vaccinated" dataKey="vaccinated" name="Vaccinated" fill="#0D9488" radius={[4, 4, 0, 0]} />
+                  <XAxis key="bc-xaxis" dataKey="month" tick={{ fontSize: 12, fill: '#71838B' }} axisLine={false} tickLine={false} />
+                  <YAxis key="bc-yaxis" tick={{ fontSize: 12, fill: '#71838B' }} axisLine={false} tickLine={false} allowDecimals={false} />
+                  <Tooltip key="bc-tooltip" content={<ChartTooltip />} cursor={{ fill: '#E6F4F1' }} />
+                  <Bar key="bc-bar-cases" dataKey="cases" name="Bite Cases" fill="#71838B" radius={[4, 4, 0, 0]} />
+                  <Bar key="bc-bar-vaccinated" dataKey="vaccinated" name="Vaccinated" fill="#0B806B" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
               {!hasMonthlyData && (
-                <div className="mt-2 flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2 text-xs text-slate-500">
+                <div className="mt-2 flex items-center justify-between rounded-xl bg-muted/60 px-3 py-2 text-xs text-muted-foreground">
                   <span className="flex items-center gap-1.5">
-                    <Activity className="w-3.5 h-3.5 text-slate-400" />
+                    <Activity className="w-3.5 h-3.5 text-muted-foreground" />
                     No bite incidents or vaccinations recorded in the last 6 months.
                   </span>
-                  <span className="text-xs text-slate-400 font-medium">Displaying zero baseline</span>
+                  <span className="text-xs text-muted-foreground font-medium">Displaying zero baseline</span>
                 </div>
               )}
             </div>
           </div>
 
-          <div className="overflow-hidden rounded-3xl border border-emerald-900/5 bg-white shadow-[0_14px_35px_rgba(15,23,42,0.06)]">
-            <div className="px-6 py-4 border-b border-slate-100">
-              <h2 className="text-base font-bold text-slate-950">Vaccination Compliance</h2>
-              <p className="text-sm font-normal text-slate-500 mt-0.5">
+          <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm shadow-slate-900/5">
+            <div className="px-6 py-4 border-b border-border">
+              <h2 className="text-base font-bold text-foreground">Vaccination Compliance</h2>
+              <p className="text-sm font-normal text-muted-foreground mt-0.5">
                 {hasComplianceData ? `PEP dose status · All-Time (${totalDosesCount} doses)` : 'PEP dose status · All-Time'}
               </p>
             </div>
@@ -831,27 +832,27 @@ function ClinicAdminDashboard({
                     <Tooltip key="pc-tooltip" content={hasComplianceData ? <ChartTooltip /> : () => null} />
                   </PieChart>
                   <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                    <p className={`text-[26px] font-bold leading-none ${hasComplianceData ? 'text-slate-950' : 'text-slate-400'}`}>
+                    <p className={`text-[26px] font-bold leading-none ${hasComplianceData ? 'text-foreground' : 'text-muted-foreground'}`}>
                       {hasComplianceData ? `${complianceRate}%` : '0%'}
                     </p>
-                    <p className={`mt-1 text-xs font-medium ${hasComplianceData ? 'text-slate-500' : 'text-slate-400'}`}>
+                    <p className="mt-1 text-xs font-medium text-muted-foreground">
                       {hasComplianceData ? `${completedDosesCount}/${totalDosesCount} doses` : 'No records'}
                     </p>
                   </div>
                 </div>
               </div>
-              <div className="mt-3 space-y-2 border-t border-slate-100 pt-3">
+              <div className="mt-3 space-y-2 border-t border-border pt-3">
                 {vaccinationCompliance.map((item) => (
                   <div key={item.name} className="flex items-center justify-between gap-3">
-                    <span className="flex items-center gap-2 text-sm font-medium text-slate-500">
+                    <span className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
                       <span className="w-2 h-2 rounded-full shrink-0" style={{ background: item.color }} />
                       {item.name}
                     </span>
-                    <span className="text-sm font-semibold text-slate-900 tabular-nums">{item.value}</span>
+                    <span className="text-sm font-semibold text-foreground tabular-nums">{item.value}</span>
                   </div>
                 ))}
                 {!hasComplianceData && (
-                  <p className="text-center text-xs text-slate-400 pt-1">No vaccination records to display yet.</p>
+                  <p className="text-center text-xs text-muted-foreground pt-1">No vaccination records to display yet.</p>
                 )}
               </div>
             </div>
@@ -859,38 +860,38 @@ function ClinicAdminDashboard({
         </div>
 
         <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
-          <div className="xl:col-span-2 overflow-hidden rounded-3xl border border-emerald-900/5 bg-white shadow-[0_14px_35px_rgba(15,23,42,0.06)]">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
+          <div className="xl:col-span-2 overflow-hidden rounded-2xl border border-border bg-card shadow-sm shadow-slate-900/5">
+            <div className="px-6 py-4 border-b border-border flex items-center justify-between gap-3">
               <div>
-                <h2 className="text-base font-bold text-slate-950">Recent Incidents</h2>
-                <p className="text-sm font-normal text-slate-500 mt-0.5">Latest 5 bite cases reported · Click a row to inspect</p>
+                <h2 className="text-base font-bold text-foreground">Recent Incidents</h2>
+                <p className="text-sm font-normal text-muted-foreground mt-0.5">Latest 5 bite cases reported · Click a row to inspect</p>
               </div>
-              <Link to="/incidents" className="text-sm text-emerald-700 font-bold flex items-center gap-0.5 hover:underline">
-                View all incidents <ChevronRight className="w-3 h-3" />
+              <Link to="/incidents" className="text-sm text-primary font-semibold flex items-center gap-0.5 hover:text-primary-dark hover:underline">
+                View all incidents <ChevronRight className="w-3.5 h-3.5" />
               </Link>
             </div>
             {recentIncidentRows.length === 0 ? (
               <div className="px-6 py-7 text-center">
-                <div className="mx-auto mb-3 w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
+                <div className="mx-auto mb-3 w-11 h-11 rounded-xl bg-primary-bg text-primary flex items-center justify-center">
                   <ClipboardPlus className="w-5 h-5" />
                 </div>
-                <p className="text-sm font-semibold text-slate-900">No recent incidents recorded.</p>
-                <p className="mt-1 text-xs text-slate-500">New clinic-wide cases will appear here.</p>
+                <p className="text-sm font-semibold text-foreground">No recent incidents recorded.</p>
+                <p className="mt-1 text-xs text-muted-foreground">New clinic-wide cases will appear here.</p>
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full">
                   <thead>
-                    <tr className="bg-slate-50 text-xs font-bold uppercase tracking-wide text-slate-500">
-                      <th className="px-5 py-2.5 text-left">Date</th>
-                      <th className="px-5 py-2.5 text-left">Patient</th>
-                      <th className="px-5 py-2.5 text-left">Barangay</th>
-                      <th className="px-5 py-2.5 text-left">Category</th>
-                      <th className="px-5 py-2.5 text-left">Status</th>
-                      <th className="px-4 py-2.5 text-right"><span className="sr-only">Action</span></th>
+                    <tr className="bg-muted/60 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                      <th className="px-5 py-3 text-left">Date</th>
+                      <th className="px-5 py-3 text-left">Patient</th>
+                      <th className="px-5 py-3 text-left">Barangay</th>
+                      <th className="px-5 py-3 text-left">Category</th>
+                      <th className="px-5 py-3 text-left">Status</th>
+                      <th className="px-4 py-3 text-right"><span className="sr-only">Action</span></th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-border">
                     {recentIncidentRows.map((incident) => {
                       const isCatIII = Boolean(incident.who_category?.includes('III'));
                       return (
@@ -906,17 +907,17 @@ function ClinicAdminDashboard({
                           }}
                           className={`group cursor-pointer transition-colors ${isCatIII ? 'bg-rose-50/30 hover:bg-rose-50/60' : 'hover:bg-slate-50'}`}
                         >
-                          <td className="px-5 py-3 text-sm text-slate-500 whitespace-nowrap">
+                          <td className="px-5 py-3.5 text-sm text-muted-foreground whitespace-nowrap">
                             {incident.incident_date ? new Date(incident.incident_date).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' }) : '-'}
                           </td>
-                          <td className="px-5 py-3 text-sm font-semibold text-slate-900">{incident.patient?.full_name || '-'}</td>
-                          <td className="px-5 py-3 text-sm text-slate-500">{incident.barangay?.name || '-'}</td>
-                          <td className="px-5 py-3">
+                          <td className="px-5 py-3.5 text-sm font-semibold text-foreground">{incident.patient?.full_name || '-'}</td>
+                          <td className="px-5 py-3.5 text-sm text-muted-foreground">{incident.barangay?.name || '-'}</td>
+                          <td className="px-5 py-3.5">
                             <ExposureCategoryBadge category={incident.who_category} getCategoryVariant={getCategoryVariant} />
                           </td>
-                          <td className="px-5 py-3"><Badge variant={incident.status === 'Active' ? 'info' : 'success'}>{incident.status || '-'}</Badge></td>
-                          <td className="px-4 py-3 text-right whitespace-nowrap">
-                            <span className="inline-flex items-center gap-0.5 text-xs font-semibold text-slate-400 group-hover:text-emerald-700 transition-colors">
+                          <td className="px-5 py-3.5"><Badge variant={incident.status === 'Active' ? 'info' : 'success'}>{incident.status || '-'}</Badge></td>
+                          <td className="px-4 py-3.5 text-right whitespace-nowrap">
+                            <span className="inline-flex items-center gap-0.5 text-xs font-semibold text-muted-foreground group-hover:text-primary transition-colors">
                               View
                               <ChevronRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
                             </span>
@@ -931,24 +932,24 @@ function ClinicAdminDashboard({
           </div>
 
           {!isDoctor && (
-            <div className="overflow-hidden rounded-3xl border border-emerald-900/5 bg-white shadow-[0_14px_35px_rgba(15,23,42,0.06)]">
-              <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
+            <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm shadow-slate-900/5">
+              <div className="px-6 py-4 border-b border-border flex items-center justify-between gap-3">
                 <div>
-                  <h2 className="text-base font-bold text-slate-950">Vaccine & Supply Status</h2>
-                  <p className="text-sm font-normal text-slate-500 mt-0.5">Low and critical stock watchlist</p>
+                  <h2 className="text-base font-bold text-foreground">Vaccine & Supply Status</h2>
+                  <p className="text-sm font-normal text-muted-foreground mt-0.5">Low and critical stock watchlist</p>
                 </div>
-                <Link to="/inventory" className="text-sm text-emerald-700 font-bold flex items-center gap-0.5 hover:underline">
-                  Inventory <ChevronRight className="w-3 h-3" />
+                <Link to="/inventory" className="text-sm text-primary font-semibold flex items-center gap-0.5 hover:text-primary-dark hover:underline">
+                  Inventory <ChevronRight className="w-3.5 h-3.5" />
                 </Link>
               </div>
               <div className="p-5 space-y-3">
                 {clinicSupplyRows.length === 0 ? (
                   <div className="py-6 text-center">
-                    <div className="mx-auto mb-2 w-9 h-9 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
+                    <div className="mx-auto mb-2 w-9 h-9 rounded-xl bg-primary-bg text-primary flex items-center justify-center">
                       <Package className="w-4 h-4" />
                     </div>
-                    <p className="text-sm font-semibold text-slate-800">All supplies adequate</p>
-                    <p className="text-xs font-normal text-slate-400 mt-0.5">No vaccine or supply items currently below reorder levels.</p>
+                    <p className="text-sm font-semibold text-foreground">All supplies adequate</p>
+                    <p className="text-xs font-normal text-muted-foreground mt-0.5">No vaccine or supply items currently below reorder levels.</p>
                   </div>
                 ) : clinicSupplyRows.map((item) => {
                   const name = item.item_name || item.name || 'Unnamed Item';
@@ -957,14 +958,14 @@ function ClinicAdminDashboard({
                   const status = item.status || (Number(stock) <= 10 ? 'critical' : 'low');
                   const color = STATUS_COLOR[status] || STATUS_COLOR.low;
                   return (
-                    <div key={String(item.id || name)} className="rounded-2xl bg-slate-50/80 px-3 py-3">
+                    <div key={String(item.id || name)} className="rounded-xl border border-border/60 bg-background/70 px-3.5 py-3">
                       <div className="flex items-start justify-between gap-3">
-                        <p className="text-sm font-semibold leading-tight text-slate-900">{name}</p>
-                        <span className="shrink-0 rounded-full px-1.5 py-0.5 text-xs font-bold" style={{ color, background: color + '1A' }}>
+                        <p className="text-sm font-semibold leading-tight text-foreground">{name}</p>
+                        <span className="shrink-0 rounded-full px-2 py-0.5 text-xs font-bold" style={{ color, background: color + '1A' }}>
                           {STATUS_LABEL[status] || 'Low Stock'}
                         </span>
                       </div>
-                      <p className="mt-1 text-sm text-slate-500"><span className="font-semibold text-slate-900 tabular-nums">{stock}</span> {unit} remaining</p>
+                      <p className="mt-1 text-sm text-muted-foreground"><span className="font-semibold text-foreground tabular-nums">{stock}</span> {unit} remaining</p>
                     </div>
                   );
                 })}
@@ -981,31 +982,31 @@ function ClinicAdminDashboard({
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <div className="overflow-hidden rounded-3xl border border-emerald-900/5 bg-white shadow-[0_14px_35px_rgba(15,23,42,0.06)]">
-            <div className="px-6 py-4 border-b border-slate-100">
-              <h2 className="text-base font-bold text-slate-950">Biting Animal Types</h2>
-              <p className="text-sm font-normal text-slate-500 mt-0.5">Distribution of reported incidents · All-Time</p>
+          <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm shadow-slate-900/5">
+            <div className="px-6 py-4 border-b border-border">
+              <h2 className="text-base font-bold text-foreground">Biting Animal Types</h2>
+              <p className="text-sm font-normal text-muted-foreground mt-0.5">Distribution of reported incidents · All-Time</p>
             </div>
             <div className="px-5 py-4 space-y-4">
               {animalTypeDistribution.length === 0 ? (
                 <div className="py-8 text-center">
-                  <div className="mx-auto mb-2 w-9 h-9 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
+                  <div className="mx-auto mb-2 w-9 h-9 rounded-xl bg-primary-bg text-primary flex items-center justify-center">
                     <Activity className="w-4 h-4" />
                   </div>
-                  <p className="text-sm font-semibold text-slate-800">No animal bite records yet</p>
-                  <p className="text-xs text-slate-400 mt-0.5">Distribution by animal vector (Dog, Cat, etc.) will appear once incidents are recorded.</p>
+                  <p className="text-sm font-semibold text-foreground">No animal bite records yet</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">Distribution by animal vector (Dog, Cat, etc.) will appear once incidents are recorded.</p>
                 </div>
               ) : (
                 animalTypeDistribution.map((animal) => (
                   <div key={animal.type}>
                     <div className="flex items-center justify-between mb-1.5">
-                      <span className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+                      <span className="flex items-center gap-2 text-sm font-semibold text-foreground">
                         <span className="w-2 h-2 rounded-full" style={{ background: animal.color }} />
                         {animal.type}
                       </span>
-                      <span className="text-sm text-slate-500 tabular-nums">{animal.count} / {animal.pct}%</span>
+                      <span className="text-sm text-muted-foreground tabular-nums">{animal.count} / {animal.pct}%</span>
                     </div>
-                    <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
+                    <div className="h-2 rounded-full bg-muted overflow-hidden">
                       <div className="h-full rounded-full" style={{ width: `${Math.max(4, animal.pct)}%`, background: animal.color }} />
                     </div>
                   </div>
@@ -1020,10 +1021,10 @@ function ClinicAdminDashboard({
               highRiskWatchlist={highRiskWatchlist}
             />
           ) : (
-            <div className="overflow-hidden rounded-3xl border border-emerald-900/5 bg-white shadow-[0_14px_35px_rgba(15,23,42,0.06)]">
-              <div className="px-6 py-4 border-b border-slate-100">
-                <h2 className="text-base font-bold text-slate-950">Clinical Quick Actions</h2>
-                <p className="text-sm font-normal text-slate-500 mt-0.5">Direct shortcuts for patient exposure & PEP review</p>
+            <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm shadow-slate-900/5">
+              <div className="px-6 py-4 border-b border-border">
+                <h2 className="text-base font-bold text-foreground">Clinical Quick Actions</h2>
+                <p className="text-sm font-normal text-muted-foreground mt-0.5">Direct shortcuts for patient exposure & PEP review</p>
               </div>
               <div className="p-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {[
@@ -1037,13 +1038,13 @@ function ClinicAdminDashboard({
                     <Link
                       key={action.href}
                       to={action.href}
-                      className="flex items-center justify-between rounded-2xl border border-slate-200/70 bg-slate-50/70 px-4 py-3 text-sm font-semibold text-slate-700 transition-colors hover:border-emerald-500/30 hover:bg-emerald-50 hover:text-emerald-800"
+                      className="flex items-center justify-between rounded-xl border border-border bg-background/60 px-4 py-3 text-sm font-semibold text-foreground transition-colors hover:border-primary/35 hover:bg-primary-bg hover:text-primary-dark"
                     >
                       <span className="flex items-center gap-2.5">
-                        <Icon className="h-4 w-4 text-emerald-700" />
+                        <Icon className="h-4 w-4 text-primary" />
                         {action.label}
                       </span>
-                      <ChevronRight className="h-4 w-4 text-slate-400" />
+                      <ChevronRight className="h-4 w-4 text-muted-foreground" />
                     </Link>
                   );
                 })}
@@ -1069,31 +1070,31 @@ function SystemMetricCard({ title, value, helper, icon: Icon, tone, to, alertAcc
 }) {
   const toneClass = {
     emerald: 'bg-emerald-50 text-emerald-700 border-emerald-100 group-hover:bg-emerald-100/80',
-    teal: 'bg-teal-50 text-teal-700 border-teal-100 group-hover:bg-teal-100/80',
+    teal: 'bg-primary-bg text-primary border-primary/15 group-hover:bg-primary/15',
     amber: 'bg-amber-50 text-amber-700 border-amber-100 group-hover:bg-amber-100/80',
     rose: 'bg-rose-50 text-rose-700 border-rose-100 group-hover:bg-rose-100/80',
-    slate: 'bg-slate-50 text-slate-700 border-slate-100 group-hover:bg-slate-100/80',
+    slate: 'bg-muted text-muted-foreground border-border group-hover:bg-muted/80',
   }[tone];
 
   const alertCardClass = alertAccent
-    ? 'border-l-4 border-l-rose-500 border-rose-200/70 bg-rose-50/15'
-    : 'border-emerald-900/5 bg-white';
+    ? 'border-l-4 border-l-rose-500 border-rose-200/80 bg-rose-50/20'
+    : 'border-border bg-card';
 
   const content = (
-    <div className={`h-full flex flex-col justify-between rounded-3xl border p-5 shadow-[0_14px_35px_rgba(15,23,42,0.06)] transition-all duration-200 ${alertCardClass} ${to ? 'group hover:-translate-y-1 hover:shadow-[0_20px_45px_rgba(15,23,42,0.12)] hover:border-emerald-500/30 cursor-pointer' : 'hover:shadow-[0_18px_42px_rgba(15,23,42,0.09)]'}`}>
+    <div className={`h-full flex flex-col justify-between rounded-2xl border p-5 shadow-sm shadow-slate-900/5 transition-all duration-200 ${alertCardClass} ${to ? 'group hover:-translate-y-0.5 hover:shadow-md hover:border-primary/35 cursor-pointer' : 'hover:shadow-md'}`}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex items-center gap-1.5">
-            <p className="text-sm font-semibold text-slate-600 transition-colors group-hover:text-slate-900">{title}</p>
-            {to && <ChevronRight className="w-3.5 h-3.5 shrink-0 text-slate-400 opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all" />}
+            <p className="text-sm font-semibold text-muted-foreground transition-colors group-hover:text-foreground">{title}</p>
+            {to && <ChevronRight className="w-3.5 h-3.5 shrink-0 text-muted-foreground opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all" />}
           </div>
-          <p className={`mt-2.5 text-[32px] font-bold leading-none tracking-tight tabular-nums ${alertAccent ? 'text-rose-700' : 'text-slate-950'}`}>{value}</p>
+          <p className={`mt-3 text-[34px] font-bold leading-none tracking-tight tabular-nums ${alertAccent ? 'text-rose-700' : 'text-foreground'}`}>{value}</p>
         </div>
-        <div className={'flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border shadow-sm transition-colors ' + toneClass}>
-          <Icon className="h-5 w-5" />
+        <div className={'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border transition-colors ' + toneClass}>
+          <AppIcon icon={Icon} preset="dashboard" />
         </div>
       </div>
-      {helper && <p className="mt-3 text-xs font-medium text-slate-500">{helper}</p>}
+      {helper && <p className="mt-3 text-xs font-medium text-muted-foreground">{helper}</p>}
     </div>
   );
 
@@ -1106,11 +1107,11 @@ function SystemMetricCard({ title, value, helper, icon: Icon, tone, to, alertAcc
 
 function SystemPanel({ title, helper, action, children }: { title: string; helper?: string; action?: ReactNode; children: ReactNode }) {
   return (
-    <div className="h-full flex flex-col overflow-hidden rounded-3xl border border-emerald-900/5 bg-white shadow-[0_14px_35px_rgba(15,23,42,0.06)]">
-      <div className="border-b border-slate-100 px-6 py-4 flex items-center justify-between gap-3">
+    <div className="h-full flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm shadow-slate-900/5">
+      <div className="border-b border-border px-6 py-4 flex items-center justify-between gap-3">
         <div>
-          <h2 className="text-base font-bold text-slate-950">{title}</h2>
-          {helper && <p className="mt-0.5 text-sm text-slate-500">{helper}</p>}
+          <h2 className="text-base font-bold text-foreground">{title}</h2>
+          {helper && <p className="mt-0.5 text-sm text-muted-foreground">{helper}</p>}
         </div>
         {action}
       </div>
@@ -1193,17 +1194,10 @@ function SystemAdminDashboard({
   ];
 
   return (
-    <div className="flex-1 min-w-0 bg-[#f3f7f5]" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
+    <div className="flex-1 min-w-0 bg-background">
       <Header title="System Dashboard" breadcrumbs={['System', 'Dashboard']} />
 
-      <div className="space-y-4 p-6">
-        <div className="flex justify-end">
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-900/10 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-600 shadow-xs">
-            <RefreshCw className="h-3.5 w-3.5 text-teal-600" />
-            <span>Updated {lastUpdated}</span>
-          </div>
-        </div>
-
+      <div className="space-y-5 p-6">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5 items-stretch">
           <SystemMetricCard title="Total Users" value={users.length} helper="All accounts" icon={Users} tone="emerald" to="/users" />
           <SystemMetricCard title="Active Users" value={activeUsers} helper="Currently active" icon={UserCheck} tone="teal" to="/users" />
@@ -1226,41 +1220,41 @@ function SystemAdminDashboard({
               title="Recent Activity"
               helper="Latest audit entries."
               action={
-                <Link to="/audit-logs" className="text-sm text-emerald-700 font-bold flex items-center gap-0.5 hover:underline whitespace-nowrap">
-                  View audit logs <ChevronRight className="w-3 h-3" />
+                <Link to="/audit-logs" className="text-sm text-primary font-semibold flex items-center gap-0.5 hover:text-primary-dark hover:underline whitespace-nowrap">
+                  View audit logs <ChevronRight className="w-3.5 h-3.5" />
                 </Link>
               }
             >
               {recentActivity.length === 0 ? (
-                <p className="py-8 text-center text-sm text-slate-500">No audit activity available.</p>
+                <p className="py-8 text-center text-sm text-muted-foreground">No audit activity available.</p>
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full">
                     <thead>
-                      <tr className="bg-slate-50 text-xs font-bold uppercase tracking-wide text-slate-500">
-                        <th className="px-4 py-2.5 text-left whitespace-nowrap">Timestamp</th>
-                        <th className="px-4 py-2.5 text-left">User</th>
-                        <th className="px-4 py-2.5 text-left whitespace-nowrap">Role</th>
-                        <th className="px-4 py-2.5 text-left whitespace-nowrap">Action</th>
-                        <th className="px-4 py-2.5 text-left whitespace-nowrap">Module</th>
+                      <tr className="bg-muted/60 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                        <th className="px-4 py-3 text-left whitespace-nowrap">Timestamp</th>
+                        <th className="px-4 py-3 text-left">User</th>
+                        <th className="px-4 py-3 text-left whitespace-nowrap">Role</th>
+                        <th className="px-4 py-3 text-left whitespace-nowrap">Action</th>
+                        <th className="px-4 py-3 text-left whitespace-nowrap">Module</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody className="divide-y divide-border">
                       {recentActivity.map((log) => (
-                        <tr key={log.id} className="hover:bg-slate-50 transition-colors">
-                          <td className="whitespace-nowrap px-4 py-3 text-sm text-slate-500 tabular-nums">
+                        <tr key={log.id} className="hover:bg-primary-bg/35 transition-colors">
+                          <td className="whitespace-nowrap px-4 py-3.5 text-sm text-muted-foreground tabular-nums">
                             {formatCompactTimestamp(log.timestamp || log.created_at)}
                           </td>
-                          <td className="px-4 py-3 text-sm font-semibold text-slate-900 whitespace-nowrap max-w-[170px] truncate" title={log.user_name || 'System'}>
+                          <td className="px-4 py-3.5 text-sm font-semibold text-foreground whitespace-nowrap max-w-[170px] truncate" title={log.user_name || 'System'}>
                             {log.user_name || 'System'}
                           </td>
-                          <td className="px-4 py-3 text-sm text-slate-500 whitespace-nowrap">{getRoleLabel(log.user_role)}</td>
-                          <td className="px-4 py-3 whitespace-nowrap">
+                          <td className="px-4 py-3.5 text-sm text-muted-foreground whitespace-nowrap">{getRoleLabel(log.user_role)}</td>
+                          <td className="px-4 py-3.5 whitespace-nowrap">
                             <Badge variant={getAuditActionVariant(log.action)} size="sm">
                               {log.action || '-'}
                             </Badge>
                           </td>
-                          <td className="px-4 py-3 text-sm text-slate-500 whitespace-nowrap">{log.module || '-'}</td>
+                          <td className="px-4 py-3.5 text-sm text-muted-foreground whitespace-nowrap">{log.module || '-'}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -1275,14 +1269,14 @@ function SystemAdminDashboard({
               {roleDistribution.map((role) => (
                 <div key={role.key}>
                   <div className="mb-1.5 flex items-center justify-between gap-2">
-                    <span className="text-sm font-semibold text-slate-800">{role.label}</span>
-                    <span className="text-sm font-semibold text-slate-600 tabular-nums whitespace-nowrap">
-                      {role.count} <span className="text-xs font-medium text-slate-400">({role.pct}%)</span>
+                    <span className="text-sm font-semibold text-foreground">{role.label}</span>
+                    <span className="text-sm font-semibold text-foreground tabular-nums whitespace-nowrap">
+                      {role.count} <span className="text-xs font-medium text-muted-foreground">({role.pct}%)</span>
                     </span>
                   </div>
-                  <div className="h-2.5 overflow-hidden rounded-full bg-slate-100">
+                  <div className="h-2.5 overflow-hidden rounded-full bg-muted">
                     <div
-                      className="h-full rounded-full bg-emerald-600 transition-all duration-300"
+                      className="h-full rounded-full bg-primary transition-all duration-300"
                       style={{ width: role.count > 0 ? `${Math.round((role.count / maxRoleCount) * 100)}%` : '0%' }}
                     />
                   </div>
@@ -1296,12 +1290,12 @@ function SystemAdminDashboard({
           <SystemPanel title="System Status">
             <div className="space-y-3">
               {statusRows.map((row) => (
-                <div key={row.label} className="flex items-center justify-between gap-3 rounded-2xl bg-slate-50 px-4 py-3">
+                <div key={row.label} className="flex items-center justify-between gap-3 rounded-xl border border-border/60 bg-background/70 px-4 py-3">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    {row.label.includes('Database') ? <Database className="h-4 w-4 shrink-0 text-emerald-700" /> : row.label.includes('SMS') ? <MessageSquare className="h-4 w-4 shrink-0 text-emerald-700" /> : row.label.includes('Queue') ? <ServerCog className="h-4 w-4 shrink-0 text-slate-400" /> : <Activity className="h-4 w-4 shrink-0 text-emerald-700" />}
-                    <span className="text-sm font-semibold text-slate-700 truncate">{row.label}</span>
+                    {row.label.includes('Database') ? <Database className="h-4 w-4 shrink-0 text-primary" /> : row.label.includes('SMS') ? <MessageSquare className="h-4 w-4 shrink-0 text-primary" /> : row.label.includes('Queue') ? <ServerCog className="h-4 w-4 shrink-0 text-muted-foreground" /> : <Activity className="h-4 w-4 shrink-0 text-primary" />}
+                    <span className="text-sm font-semibold text-foreground truncate">{row.label}</span>
                   </div>
-                  <span className={'shrink-0 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-bold ' + (row.tone === 'success' ? 'bg-emerald-50 text-emerald-700' : row.tone === 'warning' ? 'bg-amber-50 text-amber-700' : 'bg-slate-100 text-slate-500')}>
+                  <span className={'shrink-0 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-bold ' + (row.tone === 'success' ? 'bg-success-bg text-success' : row.tone === 'warning' ? 'bg-warning-bg text-warning' : 'bg-muted text-muted-foreground')}>
                     {row.value}
                   </span>
                 </div>
@@ -1312,12 +1306,12 @@ function SystemAdminDashboard({
           <SystemPanel title="Security Overview">
             <div className="grid grid-cols-1 gap-3">
               {securityRows.map((row) => (
-                <div key={row.label} className="flex items-center justify-between gap-3 rounded-2xl bg-slate-50 px-4 py-3">
+                <div key={row.label} className="flex items-center justify-between gap-3 rounded-xl border border-border/60 bg-background/70 px-4 py-3">
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold text-slate-700">{row.label}</p>
-                    <p className="text-xs text-slate-500">{row.helper}</p>
+                    <p className="text-sm font-semibold text-foreground">{row.label}</p>
+                    <p className="text-xs text-muted-foreground">{row.helper}</p>
                   </div>
-                  <p className="text-[18px] font-bold text-slate-950 tabular-nums shrink-0">{row.value}</p>
+                  <p className="text-[18px] font-bold text-foreground tabular-nums shrink-0">{row.value}</p>
                 </div>
               ))}
             </div>
@@ -1328,17 +1322,17 @@ function SystemAdminDashboard({
               {[
                 { href: '/users', label: 'Review pending users', icon: UserCog },
                 { href: '/audit-logs', label: 'View audit logs', icon: ClipboardPlus },
-                { href: '/settings', label: 'Open system settings', icon: Settings2 },
+                { href: '/settings', label: 'Open system settings', icon: Settings },
                 { href: '/notifications', label: 'View system notifications', icon: Bell },
               ].map((action) => {
                 const Icon = action.icon;
                 return (
-                  <Link key={action.href} to={action.href} className="group flex items-center justify-between rounded-2xl border border-slate-200/70 bg-white px-4 py-3 text-sm font-bold text-slate-700 shadow-xs transition-colors hover:border-emerald-500/30 hover:bg-slate-50 hover:text-emerald-800">
+                  <Link key={action.href} to={action.href} className="group flex items-center justify-between rounded-xl border border-border bg-card px-4 py-3 text-sm font-semibold text-foreground shadow-xs transition-colors hover:border-primary/35 hover:bg-slate-50 hover:text-emerald-800">
                     <span className="flex items-center gap-3">
-                      <Icon className="h-4 w-4 text-emerald-700" />
+                      <AppIcon icon={Icon} preset="button" className="text-primary" />
                       {action.label}
                     </span>
-                    <ChevronRight className="h-4 w-4 text-slate-400 group-hover:text-emerald-700 group-hover:translate-x-0.5 transition-all" />
+                    <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-primary group-hover:translate-x-0.5 transition-all" />
                   </Link>
                 );
               })}
@@ -1474,10 +1468,10 @@ export function Dashboard() {
           const overdue = Number(statsData.overdueDoses || 0);
           if (completed > 0 || pending > 0 || overdue > 0) {
             setVaccinationCompliance([
-              { name: 'Completed', value: completed, color: '#0D9488' },
-              { name: 'Rescheduled', value: 0, color: '#06B6D4' },
-              { name: 'Pending', value: pending, color: '#F59E0B' },
-              { name: 'Missed Dose', value: overdue, color: '#F43F5E' },
+              { name: 'Completed', value: completed, color: '#0B806B' },
+              { name: 'Rescheduled', value: 0, color: '#1283C7' },
+              { name: 'Pending', value: pending, color: '#D98A14' },
+              { name: 'Missed Dose', value: overdue, color: '#D92D20' },
             ]);
           } else {
             setVaccinationCompliance(defaultVaccinationCompliance);
