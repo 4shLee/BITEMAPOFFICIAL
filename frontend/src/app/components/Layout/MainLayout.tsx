@@ -13,6 +13,8 @@ import { auditLogsAPI, authAPI, notificationsAPI } from '../../../lib/services/a
 import { HeaderAlertsProvider, type QuickAlert } from './HeaderAlertsContext';
 import { Sidebar } from './Sidebar';
 
+const SIDEBAR_COLLAPSED_STORAGE_KEY = 'bitemap_sidebar_collapsed';
+
 type HeaderAuditLog = {
   id: number | string;
   action?: string | null;
@@ -31,6 +33,21 @@ export function MainLayout() {
   const [clinicPriorityCount, setClinicPriorityCount] = useState(0);
   const [clinicSmsSimulation, setClinicSmsSimulation] = useState(true);
   const [alertsLoading, setAlertsLoading] = useState(canAccessNotifications);
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(() => {
+    try {
+      return window.localStorage.getItem(SIDEBAR_COLLAPSED_STORAGE_KEY) === 'true';
+    } catch {
+      return false;
+    }
+  });
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(SIDEBAR_COLLAPSED_STORAGE_KEY, String(isSidebarCollapsed));
+    } catch {
+      // Ignore storage failures (private mode / quota)
+    }
+  }, [isSidebarCollapsed]);
 
   useEffect(() => {
     contentRef.current?.scrollTo({ top: 0, left: 0 });
@@ -179,12 +196,17 @@ export function MainLayout() {
     <HeaderAlertsProvider value={{ quickAlerts, clinicPriorityCount, clinicSmsSimulation, alertsLoading }}>
       <div className="flex h-dvh overflow-hidden bg-background">
         <div className="max-md:hidden">
-          <Sidebar />
+          <Sidebar
+            isCollapsed={isSidebarCollapsed}
+            onToggleCollapse={() => setIsSidebarCollapsed((prev) => !prev)}
+          />
         </div>
         <div
           ref={contentRef}
           data-primary-scroll-container
-          className="min-w-0 flex-1 overflow-x-hidden overflow-y-auto bg-background md:ml-64"
+          className={`min-w-0 flex-1 overflow-x-hidden overflow-y-auto bg-background transition-[margin] duration-200 ease-in-out ${
+            isSidebarCollapsed ? 'md:ml-[76px]' : 'md:ml-64'
+          }`}
         >
           <Outlet />
         </div>

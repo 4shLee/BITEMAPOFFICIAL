@@ -50,6 +50,8 @@ import {
   MoreHorizontal,
   Navigation,
   Package,
+  PanelLeftClose,
+  PanelLeftOpen,
   PawPrint,
   Pencil,
   Phone,
@@ -147,6 +149,8 @@ export const APP_ICONS = {
   chevronUp: ChevronUp,
   chevronLeft: ChevronLeft,
   more: MoreHorizontal,
+  panelLeftClose: PanelLeftClose,
+  panelLeftOpen: PanelLeftOpen,
   externalLink: ExternalLink,
   maximize: Maximize2,
 

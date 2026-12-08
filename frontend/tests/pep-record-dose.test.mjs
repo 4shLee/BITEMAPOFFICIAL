@@ -28,7 +28,7 @@ test('products without a usable batch get an explanatory state and a direct acti
 
 test('Inventory page highlights unbatched vaccines and supports Add Batch navigation from Record Dose', () => {
   assert.match(inventoryPage, /'No Lot\/Batch'/);
-  assert.match(inventoryPage, /No lot\/batch recorded — click Add Batch \/ Restock to enter lot no\. &amp; expiry\./);
+  assert.match(inventoryPage, /No lot\/batch recorded — click View Lots to enter lot no\. &amp; expiry\./);
   assert.match(inventoryPage, /openAddBatchForId/);
   assert.match(inventoryFormModal, /Initial Lot \/ Batch Details/);
   assert.match(inventoryFormModal, /batch_number: formData\.batch_number\.trim\(\)/);
@@ -78,9 +78,9 @@ test('Add Inventory Product uses the four approved clinic products with brand, p
 
 test('Inventory table simplifies row actions and supports confirmed product and batch deletion', async () => {
   const stockAdjustmentModal = await readFile(new URL('../src/app/components/Inventory/StockAdjustmentModal.tsx', import.meta.url), 'utf8').then((s) => s.replace(/\r\n/g, '\n'));
-  assert.match(inventoryPage, /View Lots \(\{totalBatches\}\)/);
+  assert.match(inventoryPage, /<span>View Lots<\/span>/);
   assert.match(inventoryPage, /Add Batch \/ Restock/);
-  assert.match(inventoryPage, /\+ Add Product/);
+  assert.match(inventoryPage, /Add Product/);
   assert.match(inventoryPage, /data-inventory-more-menu/);
   assert.match(inventoryPage, /Delete Product/);
   assert.match(inventoryPage, /Delete Inventory Product Permanently\?/);

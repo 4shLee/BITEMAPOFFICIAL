@@ -52,6 +52,8 @@ test('System Admin Dashboard uses concise scannable labels, clean headings, and 
   assert.ok(!dashboardSource.includes('from-emerald-800 to-teal-700 px-6 py-4 text-white'), 'Solid green Platform Administration banner must be removed');
   assert.ok(!dashboardSource.includes('Platform Administration'), 'Redundant Platform Administration heading must be removed');
   assert.ok(dashboardSource.includes('<Header title="System Dashboard"'), 'Header title must be simplified to System Dashboard');
+  const systemAdminSection = dashboardSource.slice(dashboardSource.indexOf('function SystemAdminDashboard('));
+  assert.ok(!systemAdminSection.includes('Updated {lastUpdated}'), 'System Dashboard must not render redundant Updated pill above KPI row');
   assert.ok(dashboardSource.includes('title="Pending Requests"'), 'KPI card must use concise Pending Requests label');
   assert.ok(dashboardSource.includes('helper="All accounts"'), 'Total Users card must use concise label');
   assert.ok(dashboardSource.includes('helper="Currently active"'), 'Active Users card must use concise label');
